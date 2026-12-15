@@ -1,0 +1,2139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kiểm Tra Kiến Thức Hệ Thống Mạch Vòng LC — Đội ĐNCT (AHT)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #2B246B;
+      --navy-dark: #1B1648;
+      --navy-light: #3E358F;
+      --teal: #46B7AC;
+      --teal-dark: #2E968C;
+      --bg: #F3F5FA;
+      --surface: #FFFFFF;
+      --surface-2: #F8FAFC;
+      --border: #E2E8F0;
+      --text: #0F172A;
+      --text-muted: #64748B;
+      --danger: #DC2626;
+      --danger-bg: #FEF2F2;
+      --warning: #D97706;
+      --warning-bg: #FFFBEB;
+      --success: #059669;
+      --success-bg: #ECFDF5;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(43, 36, 107, 0.08);
+      --shadow-lg: 0 16px 40px rgba(43, 36, 107, 0.14);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 48px;
+      box-shadow: 0 2px 6px rgba(43,36,107,0.06);
+    }
+
+    .brand-logo img {
+      display: block;
+      width: 128px;
+      height: 38px;
+      object-fit: contain;
+    }
+
+    .icon {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
+      display: inline-block;
+      vertical-align: middle;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .brand-title h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-title p {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      padding: 7px 14px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-tab.active {
+      background: var(--navy);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(43, 36, 107, 0.25);
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hud-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .hud-pill.tab-warn {
+      color: var(--danger);
+      background: var(--danger-bg);
+      border-color: #FECACA;
+    }
+
+    .hud-pill.timer-total {
+      color: var(--navy);
+      background: #EEF2FF;
+      border-color: #C7D2FE;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 960px;
+      width: 100%;
+      margin: 28px auto;
+      padding: 0 18px;
+      flex: 1;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+    }
+
+    /* Hero Banner inside Login */
+    .hero-banner {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 65%, #1E3A5F 100%);
+      color: #FFFFFF;
+      padding: 28px 32px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      right: -40px;
+      top: -40px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(70, 183, 172, 0.28) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(70, 183, 172, 0.2);
+      border: 1px solid rgba(70, 183, 172, 0.5);
+      color: #A7F3D0;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .hero-banner h2 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-banner p {
+      color: #CBD5E1;
+      font-size: 0.92rem;
+      max-width: 680px;
+    }
+
+    .login-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      padding: 28px 32px;
+    }
+
+    @media (max-width: 780px) {
+      .login-grid {
+        grid-template-columns: 1fr;
+        padding: 20px;
+      }
+    }
+
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .form-label span {
+      color: var(--danger);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      color: var(--text);
+      background: var(--surface);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(70, 183, 172, 0.18);
+    }
+
+    .form-control[readonly] {
+      background: #F1F5F9;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .id-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+
+    .member-preview {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--success-bg);
+      border: 1px solid #A7F3D0;
+      color: #065F46;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    .member-preview.visible {
+      display: flex;
+    }
+
+    .rules-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .rules-box h3 {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rules-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .rules-list li {
+      font-size: 0.85rem;
+      color: #334155;
+      padding-left: 22px;
+      position: relative;
+    }
+
+    .rules-list li::before {
+      content: "•";
+      position: absolute;
+      left: 6px;
+      top: -1px;
+      color: var(--teal-dark);
+      font-weight: 900;
+      font-size: 1.1rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+      color: #FFFFFF;
+      width: 100%;
+      box-shadow: 0 4px 14px rgba(43, 36, 107, 0.25);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(43, 36, 107, 0.35);
+    }
+
+    .btn-teal {
+      background: var(--teal);
+      color: #FFFFFF;
+    }
+
+    .btn-teal:hover {
+      background: var(--teal-dark);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--navy);
+      border: 1.5px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--navy);
+      background: #F8FAFC;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    /* Quiz Arena */
+    .quiz-header {
+      padding: 18px 26px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .q-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .q-counter {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #E0E7FF;
+      color: var(--navy);
+    }
+
+    .badge-code {
+      font-family: 'JetBrains Mono', monospace;
+      background: #CCFBF1;
+      color: #0F766E;
+    }
+
+    .q-countdown {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 1rem;
+      padding: 6px 14px;
+      border-radius: 10px;
+      background: #EEF2FF;
+      color: var(--navy);
+      border: 1px solid #C7D2FE;
+    }
+
+    .countdown-wrap {
+      display: grid;
+      justify-items: end;
+      gap: 6px;
+    }
+
+    .timer-progress-track {
+      width: 100%;
+      min-width: 160px;
+      height: 6px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #E2E8F0;
+    }
+
+    .timer-progress-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--teal), var(--navy));
+      transition: width 0.1s linear, background 0.2s ease;
+    }
+
+    .q-countdown.urgent {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: #FCA5A5;
+      animation: pulse 0.8s infinite alternate;
+    }
+
+    .q-countdown.urgent + .timer-progress-track .timer-progress-fill {
+      background: var(--danger);
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+
+    .progress-track {
+      height: 5px;
+      background: #E2E8F0;
+      width: 100%;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--navy), var(--teal));
+      transition: width 0.3s ease;
+    }
+
+    .quiz-body {
+      padding: 28px 32px;
+    }
+
+    @media (max-width: 640px) {
+      .quiz-body {
+        padding: 20px;
+      }
+    }
+
+    .question-text {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 22px;
+      line-height: 1.6;
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      width: 100%;
+      text-align: left;
+      padding: 15px 18px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: inherit;
+      font-size: 0.96rem;
+      color: var(--text);
+    }
+
+    .option-btn:hover {
+      border-color: var(--teal);
+      background: #F0FDFA;
+    }
+
+    .option-btn.selected {
+      border-color: var(--navy);
+      background: #EEF2FF;
+      box-shadow: 0 4px 12px rgba(43, 36, 107, 0.1);
+    }
+
+    .option-key {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.86rem;
+      color: var(--navy);
+    }
+
+    .option-btn.selected .option-key {
+      background: var(--navy);
+      color: #FFFFFF;
+      border-color: var(--navy);
+    }
+
+    .quiz-footer {
+      padding: 18px 32px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .candidate-tag {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .candidate-tag strong {
+      color: var(--navy);
+    }
+
+    /* Result / Report Screen */
+    .result-hero {
+      background: linear-gradient(135deg, var(--navy) 0%, #1E293B 100%);
+      color: #FFFFFF;
+      padding: 28px 32px;
+      text-align: center;
+    }
+
+    .result-hero h2 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    .score-cards {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
+      padding: 24px 28px 12px;
+    }
+
+    @media (max-width: 780px) {
+      .score-cards {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+    }
+
+    .stat-box.highlight {
+      background: #EEF2FF;
+      border-color: #C7D2FE;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--navy);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .result-actions {
+      padding: 16px 28px 26px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .review-panel {
+      padding: 0 28px 28px;
+      display: none;
+    }
+
+    .review-panel.open {
+      display: block;
+    }
+
+    .review-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+      background: var(--surface-2);
+    }
+
+    .review-item.correct {
+      border-left: 4px solid var(--success);
+    }
+
+    .review-item.wrong {
+      border-left: 4px solid var(--danger);
+    }
+
+    .review-q {
+      font-weight: 700;
+      font-size: 0.94rem;
+      margin-bottom: 8px;
+    }
+
+    .review-ans {
+      font-size: 0.85rem;
+      margin-bottom: 4px;
+    }
+
+    .review-exp {
+      font-size: 0.82rem;
+      color: #475569;
+      background: #FFFFFF;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px dashed var(--border);
+      margin-top: 8px;
+    }
+
+    /* Ranking Table */
+    .ranking-header {
+      padding: 24px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .ranking-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      padding: 20px 28px;
+      background: var(--surface-2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    @media (max-width: 680px) {
+      .ranking-stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      padding: 12px 28px 28px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-weight: 700;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      background: var(--surface-2);
+    }
+
+    .rank-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-weight: 800;
+      font-size: 0.8rem;
+      background: #E2E8F0;
+      color: var(--text);
+    }
+
+    .rank-1 { background: #FEF08A; color: #854D0E; }
+    .rank-2 { background: #E2E8F0; color: #334155; }
+    .rank-3 { background: #FED7AA; color: #9A3412; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      text-align: center;
+    }
+
+    .modal-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      font-weight: 800;
+    }
+
+    .modal-icon.warn {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .modal-icon.info {
+      background: var(--warning-bg);
+      color: var(--warning);
+    }
+
+    .modal-box h3 {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .modal-box p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .alert-inline {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: none;
+    }
+
+    .alert-inline.error {
+      display: block;
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #FECACA;
+    }
+
+    footer {
+      text-align: center;
+      padding: 18px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" title="Đội Điện Nước Công Trình (ĐNCT)">
+          <img src="dnct-logo.png" alt="Logo ĐNCT" />
+        </div>
+        <div class="brand-title">
+          <h1>Kiểm Tra Kiến Thức Mạch Vòng LC</h1>
+          <p>Đội ĐNCT • Phòng Kỹ Thuật — Nhà Ga Quốc Tế Đà Nẵng (AHT)</p>
+        </div>
+      </div>
+
+      <div class="nav-tabs">
+        <button class="nav-tab active" id="tabQuizBtn" onclick="switchView('quiz')">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>
+          Làm bài
+        </button>
+        <button class="nav-tab" id="tabRankBtn" onclick="switchView('ranking')">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v4a5 5 0 0 1-10 0V4Z"/><path d="M7 6H4v2a4 4 0 0 0 4 4M17 6h3v2a4 4 0 0 1-4 4"/></svg>
+          Bảng xếp hạng
+        </button>
+      </div>
+
+      <div class="hud-stats">
+        <div class="hud-pill tab-warn" id="hudTabWarn" title="Số lần chuyển tab hoặc rời màn hình">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="m10.3 3.9-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3.1l-8-14a2 2 0 0 0-3.4 0Z"/></svg>
+          Rời tab: <span id="tabLeaveCount">0</span>/3
+        </div>
+        <div class="hud-pill timer-total" title="Tổng thời gian làm bài">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></svg>
+          <span id="totalElapsed">00:00</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="container">
+
+    <!-- VIEW 1: LOGIN & RULES -->
+    <section id="viewLogin" class="card">
+      <div class="hero-banner">
+        <h2>Kiểm Tra Kiến Thức Hệ Thống Mạch Vòng LC</h2>
+        <p>Vui lòng điền chính xác thông tin cá nhân và nhập mã làm bài do admin cung cấp để bắt đầu kiểm tra.</p>
+      </div>
+
+      <div class="login-grid">
+        <div>
+          <div id="loginError" class="alert-inline error"></div>
+
+          <div class="form-group">
+            <label class="form-label" for="inputMemberId">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg>
+              Số ID nhân viên (Danh sách ĐNCT) <span>*</span>
+            </label>
+            <input type="text" id="inputMemberId" class="form-control" placeholder="Nhập số ID của bạn (VD: 101, 46, 641...)" autocomplete="off" />
+            <div class="id-hint">Hệ thống tự động tra cứu họ và tên theo danh sách 25 thành viên đội ĐNCT.</div>
+            <div id="memberPreview" class="member-preview">
+              <span>✓</span>
+              <span id="memberPreviewText">Đã xác nhận thành viên</span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="inputMemberName">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z"/></svg>
+              Họ và tên thành viên <span>*</span>
+            </label>
+            <input type="text" id="inputMemberName" class="form-control" placeholder="Tự động điền khi nhập đúng Số ID..." readonly />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="inputExamCode">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4M12 15v2"/></svg>
+              Mã làm bài do admin cung cấp <span>*</span>
+            </label>
+            <input type="password" id="inputExamCode" class="form-control" placeholder="Nhập mã làm bài" autocomplete="off" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="selectMemberQuick">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+              Hoặc chọn nhanh tên của bạn trong danh sách ĐNCT
+            </label>
+            <select id="selectMemberQuick" class="form-control">
+              <option value="">-- Chọn thành viên đội ĐNCT (25 người) --</option>
+            </select>
+          </div>
+
+          <button type="button" class="btn btn-primary" id="btnStartQuiz">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7V5Z"/></svg>
+            Bắt đầu làm bài (30 câu)
+          </button>
+        </div>
+
+        <div class="rules-box">
+          <h3><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4h11a2 2 0 0 1 2 2v14H8a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path d="M5 17a3 3 0 0 1 3-3h13M9 8h8M9 11h6"/></svg> Quy chế làm bài</h3>
+          <ul class="rules-list">
+            <li><strong>30 câu hỏi</strong> trắc nghiệm về hệ thống mạch vòng LC (cấu tạo tủ MTS-LC, sơ đồ LT1/LT2, quy trình thao tác & ATS-TMNB).</li>
+            <li>Mỗi câu có <strong>15 giây</strong>. Hết giờ hệ thống tự chuyển câu tiếp theo, <strong>không quay lại</strong>.</li>
+            <li>Thứ tự câu hỏi và đáp án <strong>A/B/C/D được xáo trộn riêng theo Số ID</strong> của từng thành viên.</li>
+            <li>Không chuyển tab hoặc rời màn hình. Quá <strong>3 lần</strong> hệ thống tự động thu bài.</li>
+            <li>Mỗi thành viên chỉ được ghi nhận <strong>01 lần nộp duy nhất</strong> trong đợt thi.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: ACTIVE QUIZ -->
+    <section id="viewQuiz" class="card hidden">
+      <div class="quiz-header">
+        <div class="q-meta">
+          <span class="q-counter" id="qCounter">Câu 1 / 30</span>
+          <span class="badge" id="qCategory">Mạch vòng LC</span>
+          <span class="badge badge-code" id="qExamCode">Mã đề: DNCT-000</span>
+        </div>
+        <div class="countdown-wrap">
+          <div class="q-countdown" id="qCountdownBox">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></svg>
+            <span>Thời gian:</span> <span id="qTimeLeft" aria-live="polite">15</span>s
+          </div>
+          <div class="timer-progress-track" role="progressbar" aria-label="Thời gian còn lại" aria-valuemin="0" aria-valuemax="15" aria-valuenow="15">
+            <div class="timer-progress-fill" id="timerProgressFill"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width: 3.33%;"></div>
+      </div>
+
+      <div class="quiz-body">
+        <div class="question-text" id="questionText">Đang tải câu hỏi...</div>
+        <div class="options-grid" id="optionsGrid"></div>
+      </div>
+
+      <div class="quiz-footer">
+        <div class="candidate-tag">
+          Thí sinh: <strong id="activeCandidateName">—</strong> (ID: <strong id="activeCandidateId">—</strong>)
+        </div>
+        <button type="button" class="btn btn-teal" id="btnNextQuestion">
+          Câu tiếp theo →
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 3: RESULT REPORT -->
+    <section id="viewResult" class="card hidden">
+      <div class="result-hero">
+        <div class="hero-badge" id="resultStatusBadge">Đã hoàn thành bài thi</div>
+        <h2>Biên Bản Kết Quả Kiểm Tra Kiến Thức Mạch Vòng LC</h2>
+        <p id="resultCandidateLine" style="color:#CBD5E1; margin-top:4px; font-size:0.92rem;">—</p>
+      </div>
+
+      <div class="score-cards">
+        <div class="stat-box highlight">
+          <div class="stat-label">Điểm hệ 10</div>
+          <div class="stat-val" id="resScore10">0.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Số câu đúng</div>
+          <div class="stat-val" id="resCorrect">0 / 30</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Mã đề theo ID</div>
+          <div class="stat-val" id="resExamCode">DNCT-000</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Thời gian làm</div>
+          <div class="stat-val" id="resDuration">00:00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Số lần rời tab</div>
+          <div class="stat-val" id="resTabLeaves">0</div>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button type="button" class="btn btn-primary" style="width:auto;" onclick="switchView('ranking')">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19V5M4 19h17M8 16v-5M13 16V7M18 16V3"/></svg>
+          Xem Bảng Xếp Hạng
+        </button>
+        <button type="button" class="btn btn-outline" onclick="downloadReportJson()">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+          Tải biên bản (.json)
+        </button>
+        <button type="button" class="btn btn-outline" onclick="toggleReviewPanel()">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+          Xem chi tiết bài làm & giải thích
+        </button>
+      </div>
+
+      <p style="text-align:center; font-size:0.82rem; color:var(--text-muted); padding-bottom:20px;">
+        Chụp màn hình biên bản này hoặc tải file .json để lưu đối chiếu kết quả bài kiểm tra đội ĐNCT.
+      </p>
+
+      <div class="review-panel" id="reviewPanel"></div>
+    </section>
+
+    <!-- VIEW 4: RANKING -->
+    <section id="viewRanking" class="card hidden">
+      <div class="ranking-header">
+        <div>
+          <h2 style="font-size:1.25rem; font-weight:800; color:var(--navy);">Bảng Xếp Hạng — Đội ĐNCT</h2>
+          <p style="font-size:0.85rem; color:var(--text-muted);">Xếp hạng theo: Điểm cao nhất → Ít vi phạm rời tab nhất → Thời gian làm nhanh nhất</p>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn btn-outline" style="padding:8px 14px; font-size:0.84rem;" onclick="exportAllResultsCsv()">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 10h16M10 4v16M15 14h2M7 14h1M15 17h2M7 17h1"/></svg>
+            Xuất Excel (.csv)
+          </button>
+          <button type="button" class="btn btn-outline" style="padding:8px 14px; font-size:0.84rem;" onclick="renderRanking()">
+            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 11.6-2L20 12M4 12l2.9 5a7 7 0 0 0 11.6-2"/></svg>
+            Làm mới
+          </button>
+        </div>
+      </div>
+
+      <div class="ranking-stats">
+        <div class="stat-box">
+          <div class="stat-label">Tổng đã nộp</div>
+          <div class="stat-val" id="rkTotal">0 / 25</div>
+        </div>
+        <div class="stat-box highlight">
+          <div class="stat-label">Điểm cao nhất</div>
+          <div class="stat-val" id="rkMax">0.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Điểm trung bình</div>
+          <div class="stat-val" id="rkAvg">0.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Bài 0 vi phạm</div>
+          <div class="stat-val" id="rkClean">0</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Hạng</th>
+              <th>Số ID</th>
+              <th>Họ và tên</th>
+              <th>Mã đề</th>
+              <th>Điểm</th>
+              <th>Số câu đúng</th>
+              <th>Thời gian</th>
+              <th>Rời tab</th>
+            </tr>
+          </thead>
+          <tbody id="rankingTbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    Bài kiểm tra kiến thức nội bộ Đội Điện Nước Công Trình (ĐNCT) — Cảng Hàng Không Quốc Tế Đà Nẵng (AHT) • 2026
+  </footer>
+
+  <!-- MODAL 1: TAB LEAVE WARNING -->
+  <div class="modal-backdrop" id="modalTabWarn">
+    <div class="modal-box">
+      <div class="modal-icon warn">!</div>
+      <h3>Cảnh báo rời khỏi màn hình thi!</h3>
+      <p id="modalTabWarnText">Hệ thống đã ghi nhận lần vi phạm vào biên bản điểm. Vượt quá 3 lần bài thi sẽ tự động nộp.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" onclick="closeModal('modalTabWarn')">Đã hiểu, tiếp tục làm bài</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: UNANSWERED CONFIRM -->
+  <div class="modal-backdrop" id="modalSkipConfirm">
+    <div class="modal-box">
+      <div class="modal-icon info">?</div>
+      <h3>Bạn chưa chọn đáp án cho câu này</h3>
+      <p>Sau khi chuyển sang câu tiếp theo bạn sẽ <strong>không thể quay lại</strong>. Bạn có chắc muốn bỏ qua câu này không?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modalSkipConfirm')">Ở lại chọn đáp án</button>
+        <button type="button" class="btn btn-danger" onclick="confirmSkipQuestion()">Vẫn chuyển tiếp</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DỮ LIỆU THÀNH VIÊN ĐỘI ĐNCT (25 THÀNH VIÊN) & BỘ 30 CÂU HỎI MẠCH VÒNG LC
+    // =========================================================================
+    const DNCT_MEMBERS = [{"stt":1,"id":"101","name":"Nguyễn Văn Đức"},{"stt":2,"id":"46","name":"Nguyễn Đức Linh Rin"},{"stt":3,"id":"48","name":"Nguyễn Hữu Hạnh"},{"stt":4,"id":"174","name":"Lê Nhật Trình"},{"stt":5,"id":"135","name":"Phạm Hà"},{"stt":6,"id":"136","name":"Nguyễn Mạnh Dũng"},{"stt":7,"id":"146","name":"Đào Phú Nhân"},{"stt":8,"id":"212","name":"Lê Văn Quang"},{"stt":9,"id":"177","name":"Vy Ngọc Phước"},{"stt":10,"id":"92","name":"Lê Đức Chiến"},{"stt":11,"id":"43","name":"Nguyễn Duy Kích"},{"stt":12,"id":"86","name":"Lê Kim Trọng"},{"stt":13,"id":"563","name":"Đỗ Hữu Thi"},{"stt":14,"id":"562","name":"Nguyễn Thị Vi Na"},{"stt":15,"id":"161","name":"Nguyễn Xuân Sen"},{"stt":16,"id":"70","name":"Phạm Tuấn Nam"},{"stt":17,"id":"495","name":"Phan Quốc Tiến"},{"stt":18,"id":"273","name":"Nguyễn Đại Huynh"},{"stt":19,"id":"61","name":"Nguyễn Quốc Vương"},{"stt":20,"id":"130","name":"Phạm Thành Công"},{"stt":21,"id":"56","name":"Huỳnh Ngọc Thông"},{"stt":22,"id":"204","name":"Hoàng Văn Toàn"},{"stt":23,"id":"641","name":"Đặng Duy Tuân"},{"stt":24,"id":"388","name":"Nguyễn Mạnh Hùng"},{"stt":25,"id":"112","name":"Nguyễn Văn Tuấn"}];
+    const QUESTION_BANK = [{
+    "id": 1,
+    "category": "Thông số & Thiết kế",
+    "time": 25,
+    "q": "Thời gian gián đoạn cấp điện tối đa cho phụ tải các trục LC trong giai đoạn thực hiện thao tác chuyển nguồn mạch vòng theo thiết kế là bao lâu?",
+    "options": [
+      "3 phút",
+      "1 phút",
+      "5 phút",
+      "Không gián đoạn (0 giây)"
+    ],
+    "answer": 0,
+    "explain": "Theo Mục I.1 Chương 2 (AHTHD25C), hệ thống duy trì nguồn điện liên tục 24/7 và chỉ gián đoạn 3 phút trong giai đoạn chuyển nguồn."
+  },
+  {
+    "id": 2,
+    "category": "Sơ đồ nguyên lý LT1",
+    "time": 30,
+    "q": "Tại phòng điện LT1, hai thanh cái chính NMB-PTB-01 và NMB-PTB-02 được cấp nguồn từ hai máy biến áp nào và liên lạc với nhau qua máy cắt nào?",
+    "options": [
+      "MBA 11T và MBA 5T, liên lạc qua ACB 52B1 (2500A)",
+      "MBA 13T và MBA 7T, liên lạc qua ACB 52B2 (2500A)",
+      "MBA 11T và MBA 7T, liên lạc qua ACB 52S1 (2500A)",
+      "MBA 5T và MBA 13T, liên lạc qua ACB 52S4 (2500A)"
+    ],
+    "answer": 0,
+    "explain": "Tại phòng LT1, thanh cái NMB-PTB-01 nhận nguồn từ MBA 11T (1500kVA), NMB-PTB-02 nhận nguồn từ MBA 5T (1500kVA) và liên lạc qua máy cắt 52B1 (ACB 4P 2500A)."
+  },
+  {
+    "id": 3,
+    "category": "Cấu trúc tủ MTS-LC",
+    "time": 25,
+    "q": "Tủ điện MTS-LC1&3 và MTS-LC2&4 tại phòng LT1 lần lượt phục vụ cấp nguồn cho các trục phụ tải nào?",
+    "options": [
+      "MTS-LC1&3 cấp cho LC1, LC3; MTS-LC2&4 cấp cho LC2, LC4",
+      "MTS-LC1&3 cấp cho LC1, LC2; MTS-LC2&4 cấp cho LC3, LC4",
+      "MTS-LC1&3 cấp cho LC1, LC4; MTS-LC2&4 cấp cho LC2, LC3",
+      "MTS-LC1&3 cấp cho LC5, LC6; MTS-LC2&4 cấp cho LC7"
+    ],
+    "answer": 0,
+    "explain": "Tủ MTS-LC1&3 đặt tại khu vực NMB-PTB-01 cấp cho nhánh LC1, LC3; tủ MTS-LC2&4 đặt tại khu vực NMB-PTB-02 cấp cho nhánh LC2, LC4."
+  },
+  {
+    "id": 4,
+    "category": "Cấu trúc tủ MTS-LC",
+    "time": 25,
+    "q": "Tại phòng điện LT2, hai tủ chuyển nguồn bằng tay MTS-LC5&6 và MTS-LC7 được bố trí tại khu vực thanh cái nào?",
+    "options": [
+      "MTS-LC5&6 tại NMB-PTB-04; MTS-LC7 tại NMB-PTB-03",
+      "MTS-LC5&6 tại NMB-PTB-03; MTS-LC7 tại NMB-PTB-04",
+      "Cả hai tủ đều bố trí tại NMB-PTB-03",
+      "Cả hai tủ đều bố trí tại NMB-PTB-04"
+    ],
+    "answer": 0,
+    "explain": "Theo Mục I.3 Chương 2, tủ điện MTS-LC5&6 được bố trí tại khu vực NMB-PTB-04, còn tủ MTS-LC7 được bố trí tại khu vực NMB-PTB-03."
+  },
+  {
+    "id": 5,
+    "category": "Thông số thiết bị",
+    "time": 25,
+    "q": "Sau cải tạo tại phòng LT1, hai máy cắt đầu vào của từng cụm MTS-LC (ví dụ Q1.1 và Q1.2 cho trục LC1) có thông số kỹ thuật định mức là gì?",
+    "options": [
+      "ACB 4P 800A, 415V, 42kA",
+      "ACB 4P 630A, 415V, 36kA",
+      "ACB 4P 2500A, 600V, 65kA",
+      "MCCB 3P 800AF, 415V, 50kA"
+    ],
+    "answer": 0,
+    "explain": "Trên sơ đồ nguyên lý sau cải tạo (HLP-AHT-LC-03), các máy cắt đầu vào từng cụm MTS-LC đều là loại ACB 4P 800A, 415V, dòng cắt 42kA."
+  },
+  {
+    "id": 6,
+    "category": "Đấu nối nguồn dự phòng",
+    "time": 35,
+    "q": "Nguồn dự phòng (nguồn thứ hai) của tủ MTS-LC2&4 tại phòng LT1 được đấu nối như thế nào?",
+    "options": [
+      "Kéo cáp CXV 240mm² (mỗi pha 4 sợi) từ thanh cái mạch vòng phía trước ACB 52S1 của tủ NMB-PTB-01",
+      "Đấu nối trực tiếp bằng thanh cái đồng từ phía sau ACB 52T5 của tủ NMB-PTB-02",
+      "Kéo cáp CXV 150mm² trực tiếp từ thanh cái NMB-PTB-03 phòng LT2 sang",
+      "Lấy nguồn trực tiếp từ tủ tụ bù Capacitor 2.1 của NMB-PTB-02"
+    ],
+    "answer": 0,
+    "explain": "Nguồn thứ hai của tủ MTS-LC2&4 kéo cáp CXV 240mm² (mỗi pha 4 sợi) đi trên thang cáp mạch vòng hiện hữu từ thanh cái phía trước ACB 52S1 của tủ NMB-PTB-01."
+  },
+  {
+    "id": 7,
+    "category": "Sơ đồ nguyên lý LT2",
+    "time": 30,
+    "q": "Nguồn chính (nguồn thứ nhất) của cụm MTS-LC7 tại phòng LT2 được lấy từ đâu?",
+    "options": [
+      "Thanh cái hiện hữu phía sau ACB 52T13 của tủ NMB-PTB-03",
+      "Thanh cái hiện hữu phía sau ACB 52T7 của tủ NMB-PTB-04",
+      "Thanh cái mạch vòng phía trước ACB 52S10 của tủ NMB-PTB-04",
+      "Thanh cái mạch vòng phía trước ACB 52S4 của tủ NMB-PTB-01"
+    ],
+    "answer": 0,
+    "explain": "Cụm MTS-LC7 được cấp nguồn thứ nhất từ thanh cái hiện hữu của ACB 52T13 từ tủ NMB-PTB-03."
+  },
+  {
+    "id": 8,
+    "category": "Tuyến cáp liên thông",
+    "time": 25,
+    "q": "Tuyến cáp mạch vòng kết nối liên thông giữa phòng điện LT1 (sau ACB 52S4) và phòng điện LT2 (trước ACB 52S10) sử dụng quy cách cáp nào?",
+    "options": [
+      "16c × CXV-150mm² chạy trên thang cáp",
+      "4c × CXV-300mm² chạy dưới mương cáp",
+      "12c × CXV-240mm² chạy trên thang cáp",
+      "8c × CXV-185mm² đi trong ống thép"
+    ],
+    "answer": 0,
+    "explain": "Tuyến cáp mạch vòng nối giữa LT1 và LT2 sử dụng 16 sợi cáp đơn lõi 16c × CXV-150mm² chạy trên thang cáp."
+  },
+  {
+    "id": 9,
+    "category": "Quy ước Tagname",
+    "time": 25,
+    "q": "Theo quy ước đặt tên thiết bị (Tagname) trên mặt tủ MTS-LC, ký hiệu LC*-QM1 và LC*-QM2 phân biệt hai máy cắt đầu vào như thế nào?",
+    "options": [
+      "LC*-QM1 là ACB nguồn điện lưới chính; LC*-QM2 là ACB nguồn dự phòng mạch vòng",
+      "LC*-QM1 là ACB nguồn dự phòng mạch vòng; LC*-QM2 là ACB nguồn điện lưới chính",
+      "LC*-QM1 là máy cắt liên lạc thanh cái; LC*-QM2 là máy cắt đầu ra phụ tải",
+      "LC*-QM1 là máy cắt cấp cho thang máy; LC*-QM2 là máy cắt cấp cho chiếu sáng"
+    ],
+    "answer": 0,
+    "explain": "LC*-QM1 là ACB đầu vào lấy từ nguồn điện lưới chính; LC*-QM2 là ACB đầu vào lấy từ nguồn dự phòng mạch vòng."
+  },
+  {
+    "id": 10,
+    "category": "Cấu tạo tủ MTS-LC",
+    "time": 25,
+    "q": "Trên mặt trước mỗi ngăn tủ của cụm MTS-LC, ý nghĩa của hai hàng đèn báo pha (hàng trên và hàng dưới) là gì?",
+    "options": [
+      "Hàng trên báo nguồn đầu vào của ACB; hàng dưới báo nguồn đầu ra phụ tải",
+      "Hàng trên báo trạng thái đóng/cắt ACB; hàng dưới báo lỗi chạm đất E/F",
+      "Hàng trên báo nguồn từ LT1; hàng dưới báo nguồn từ LT2",
+      "Hàng trên báo điện áp pha; hàng dưới báo dòng điện quá tải"
+    ],
+    "answer": 0,
+    "explain": "Theo Hình 7 (AHTHD25C), đèn báo pha hàng trên báo cho nguồn đầu vào của ACB, hàng dưới báo cho nguồn đầu ra phụ tải."
+  },
+  {
+    "id": 11,
+    "category": "Hệ thống ATS-TMNB",
+    "time": 30,
+    "q": "Bộ chuyển đổi nguồn tự động cấp cho thang máy nội bộ (ATS-TMNB) được lắp đặt ở vị trí nào và lấy nguồn từ đâu?",
+    "options": [
+      "Lắp dưới cùng tủ MTS-LC2&4 tại LT1; nguồn chính từ NMB-PTB-02 và nguồn phụ từ mạch vòng",
+      "Lắp dưới cùng tủ MTS-LC1&3 tại LT1; nguồn chính từ NMB-PTB-01 và nguồn phụ từ máy phát",
+      "Lắp dưới cùng tủ MTS-LC5&6 tại LT2; nguồn chính từ NMB-PTB-04 và nguồn phụ từ NMB-PTB-03",
+      "Lắp độc lập trên tường phòng LT2; lấy nguồn từ tủ TĐ-TG LC-03"
+    ],
+    "answer": 0,
+    "explain": "Bộ ATS-TMNB lắp đặt ở ngăn dưới cùng tủ MTS-LC2&4 tại LT1, nguồn chính từ NMB-PTB-02 và nguồn phụ lấy từ mạch vòng."
+  },
+  {
+    "id": 12,
+    "category": "Thông số thiết bị ATS",
+    "time": 30,
+    "q": "Giải mã thông số kỹ thuật của bộ chuyển nguồn ATS Schneider TransferPacT TA10D4L1004TPE: dòng định mức, số cực và bộ điều khiển của thiết bị này là gì?",
+    "options": [
+      "Dòng định mức 100A, 4 cực (4P), bộ điều khiển Active Automatic HMI (màn hình LCD)",
+      "Dòng định mức 160A, 3 cực (3P), bộ điều khiển Automatic HMI (công tắc xoay)",
+      "Dòng định mức 100A, 3 cực (3P), bộ điều khiển Remote (điều khiển từ xa)",
+      "Dòng định mức 250A, 4 cực (4P), bộ điều khiển Active Automatic HMI (màn hình LCD)"
+    ],
+    "answer": 0,
+    "explain": "Mã TA10D4L1004TPE: Frame 10 (100A), 4 poles (4P), Controller L (Active automatic HMI màn hình LCD), Rated current 100 (100A)."
+  },
+  {
+    "id": 13,
+    "category": "Mạch điều khiển & Bảo vệ",
+    "time": 30,
+    "q": "Trong sơ đồ mạch điều khiển bảo vệ Shunt Trip máy cắt, khi rơ-le bảo vệ -REA tác động, tiếp điểm của nó sẽ cấp nguồn cho cuộn cắt -SHT của hai máy cắt nào?",
+    "options": [
+      "ACB Q1 và ACB Q2 (thông qua tiếp điểm phụ -OFF2)",
+      "ACB 52T11 và ACB 52T5",
+      "ACB 52S1 và ACB 52S4",
+      "ACB 52B1 và ACB 52B2"
+    ],
+    "answer": 0,
+    "explain": "Theo bản vẽ HLP-AHT-LC-15 (Sheet 10), tiếp điểm NO của rơ-le -REA (chân 12-13) cấp nguồn qua tiếp điểm -OFF2 tới cuộn cắt -SHT của ACB Q1 và ACB Q2."
+  },
+  {
+    "id": 14,
+    "category": "Sơ đồ nguyên lý LT1",
+    "time": 35,
+    "q": "Tại phòng điện LT1, chức năng của hai máy cắt 52S1 (2500A) và 52S4 (2500A) trong ngăn tủ NMB-PTB-01-1 là gì?",
+    "options": [
+      "52S1 nối thông mạch vòng hạ thế từ DB-LT vào thanh cái mạch vòng LT1; 52S4 đóng/cắt tuyến cáp mạch vòng sang LT2",
+      "52S1 cấp nguồn cho máy biến áp 11T; 52S4 cấp nguồn cho máy biến áp 5T",
+      "52S1 là máy cắt liên lạc thanh cái 01-02; 52S4 là máy cắt cấp nguồn cho tủ tụ bù",
+      "52S1 cấp nguồn cho thang máy nội bộ; 52S4 cấp nguồn cho hệ thống BHS"
+    ],
+    "answer": 0,
+    "explain": "52S1 đóng/cắt kết nối từ thanh cái DB-LT vào thanh cái mạch vòng LT1; 52S4 đóng/cắt tuyến cáp mạch vòng 16c×CXV-150mm² sang NMB-PTB-04-1 (LT2)."
+  },
+  {
+    "id": 15,
+    "category": "Đo lường & Giám sát",
+    "time": 25,
+    "q": "Biến dòng đo lường (MCT) lắp đặt tại đầu ra các trục phụ tải New-LC1 đến New-LC7 phục vụ đồng hồ đa năng PM5350 có tỷ số biến và cấp chính xác là bao nhiêu?",
+    "options": [
+      "Tỷ số .../5A, cấp chính xác Class 0.5",
+      "Tỷ số 2500/5A, cấp chính xác Class 1.0",
+      "Tỷ số 2500/5A, cấp chính xác Class 5P10",
+      "Tỷ số 800/1A, cấp chính xác Class 0.2"
+    ],
+    "answer": 0,
+    "explain": "Trên sơ đồ nguyên lý sau cải tạo, biến dòng đo lường 3MCT cho đồng hồ PM5350 có dòng thứ cấp 5A và cấp chính xác Class 0.5."
+  },
+  {
+    "id": 16,
+    "category": "Quy trình chuyển nguồn",
+    "time": 30,
+    "q": "Trước khi thực hiện thao tác chuyển nguồn mạch vòng LC từ LT1 sang LT2, trạng thái ban đầu bắt buộc của các máy cắt 52S3 (LT-UC), 52S1 (LT1), 52S4 (LT1) và 52S10 (LT2) phải như thế nào?",
+    "options": [
+      "Tất cả đều ở vị trí ngắt (Disconnected) và ở trạng thái mở (OFF)",
+      "Tất cả đều ở vị trí làm việc (Connected) và trạng thái mở (OFF)",
+      "52S1 và 52S4 đóng (ON), 52S3 và 52S10 mở (OFF)",
+      "52S10 đóng (ON), các máy cắt còn lại ở vị trí Test"
+    ],
+    "answer": 0,
+    "explain": "Giai đoạn 1 quy trình chuyển nguồn yêu cầu kiểm tra cả 4 máy cắt 52S3, 52S1, 52S4, 52S10 đều ở vị trí Disconnected và trạng thái OFF."
+  },
+  {
+    "id": 17,
+    "category": "Khóa liên động cơ khí",
+    "time": 30,
+    "q": "Trong quy trình cấp điện mạch vòng LC từ LT1 sang LT2, sau khi quay máy cắt 52S1 vào vị trí làm việc, nhân viên vận hành cần làm thao tác liên động cơ khí gì trước khi đóng máy cắt 52S1?",
+    "options": [
+      "Cắm đủ 02 chìa khóa mạch vòng LC vào máy cắt 52S1",
+      "Rút 02 chìa khóa mạch vòng LC ra khỏi máy cắt 52S1 và cất vào tủ",
+      "Chuyển 01 chìa khóa liên động từ 52B1 sang 52S1",
+      "Gạt cần gạt liên động trên tủ NMB-PTB-01 sang vị trí LOCK"
+    ],
+    "answer": 0,
+    "explain": "Bước 6 (Phòng LT1): Cắm 02 chìa khóa mạch vòng LC vào máy cắt 52S1 mới có thể thực hiện đóng máy cắt 52S1 ở Bước 7."
+  },
+  {
+    "id": 18,
+    "category": "Thao tác chuyển tải",
+    "time": 30,
+    "q": "Khi chuyển nguồn phụ tải các trục LC5, LC6, LC7 sang nhận nguồn từ LT1, trình tự thao tác đúng trên từng cặp máy cắt QM1 và QM2 là gì?",
+    "options": [
+      "Cắt QM1 → Quay QM1 ra vị trí ngắt (Disconnected) → Quay QM2 vào vị trí làm việc → Đóng QM2",
+      "Quay QM2 vào vị trí làm việc → Đóng QM2 → Cắt QM1 → Quay QM1 ra vị trí ngắt (Disconnected)",
+      "Cắt QM1 → Đóng QM2 ngay khi QM1 đang ở vị trí Connected",
+      "Đóng đồng thời cả QM1 và QM2 để hòa đồng bộ rồi mới cắt QM1"
+    ],
+    "answer": 0,
+    "explain": "Luôn thực hiện cắt và quay máy cắt nguồn cũ (QM1) ra vị trí Disconnected hoàn toàn trước khi quay vào và đóng máy cắt nguồn mới (QM2)."
+  },
+  {
+    "id": 19,
+    "category": "Quy trình chuyển nguồn",
+    "time": 25,
+    "q": "Khi vận hành mạch vòng LC cấp điện ngược lại từ LT2 sang LT1, máy cắt liên động nào tại phòng LT2 cần được cắm 02 chìa khóa mạch vòng LC và đóng để đưa nguồn lên tuyến mạch vòng?",
+    "options": [
+      "Máy cắt 52S10",
+      "Máy cắt 52B2",
+      "Máy cắt 52T13",
+      "Máy cắt 52T7"
+    ],
+    "answer": 0,
+    "explain": "Tại phòng LT2 (Bước 4-6 Mục I.2), quay máy cắt 52S10 vào vị trí làm việc, cắm 02 chìa khóa mạch vòng LC và đóng 52S10."
+  },
+  {
+    "id": 20,
+    "category": "Vận hành nguồn máy phát",
+    "time": 35,
+    "q": "Trong quy trình vận hành mạch vòng hạ thế (dùng máy phát dự phòng) cấp điện cho mạch vòng LC, tại phòng TX-UC, trình tự thao tác với máy cắt 52S2 và 52S3 diễn ra như thế nào?",
+    "options": [
+      "Cắt 52S2 và quay ra Disconnected → Chạy máy phát số 2 → Quay 52S3 vào làm việc → Chuyển 01 khóa liên động từ 52S2 sang 52S3 → Đóng 52S3",
+      "Đóng 52S3 trước → Chuyển khóa liên động từ 52S3 sang 52S2 → Cắt 52S2 → Chạy máy phát số 2",
+      "Cắt đồng thời 52S2 và 52S3 → Chạy máy phát số 2 → Đóng 52S2",
+      "Chạy máy phát số 2 → Đóng 52S2 và 52S3 song song để san tải"
+    ],
+    "answer": 0,
+    "explain": "Theo Bước 5 đến Bước 9 (Mục I.3): Cắt & quay 52S2 ra Disconnected, chạy máy phát số 2, quay 52S3 vào làm việc, chuyển 01 khóa liên động từ 52S2 sang 52S3 rồi đóng 52S3."
+  },
+  {
+    "id": 21,
+    "category": "Vận hành nguồn máy phát",
+    "time": 30,
+    "q": "Khi vận hành mạch vòng hạ thế cấp điện cho toàn bộ hệ thống LC, sau khi đóng máy cắt 52S3 (tại TX-UC) thì tuyến mạch vòng tại phòng nào có điện trước, và cần đóng thêm máy cắt nào để cấp điện sang tuyến mạch vòng LT2?",
+    "options": [
+      "Tuyến mạch vòng LT1 có điện trước; cần quay và đóng máy cắt 52S4 (tại LT1) để cấp điện sang LT2",
+      "Tuyến mạch vòng LT2 có điện trước; cần quay và đóng máy cắt 52S1 (tại LT1) để cấp điện sang LT1",
+      "Cả hai tuyến LT1 và LT2 có điện đồng thời ngay khi đóng 52S3",
+      "Tuyến mạch vòng LT1 có điện trước; cần đóng máy cắt 52B1 để cấp sang LT2"
+    ],
+    "answer": 0,
+    "explain": "Sau khi đóng 52S3, tuyến mạch vòng LT1 có điện trước; sau đó quay và đóng máy cắt 52S4 tại phòng LT1 để đưa nguồn sang tuyến mạch vòng LT2."
+  },
+  {
+    "id": 22,
+    "category": "Quy trình tái lập",
+    "time": 30,
+    "q": "Trong quy trình tái lập nguồn mạch vòng LC (trả phụ tải từ nguồn dự phòng LT1 về nguồn chính LT2), thứ tự tái lập các trục phụ tải tại phòng LT2 được thực hiện theo trình tự nào?",
+    "options": [
+      "Lần lượt từ LC7 → LC6 → LC5 (Cắt & quay ra QM2, sau đó quay vào & đóng QM1)",
+      "Lần lượt từ LC5 → LC6 → LC7 (Cắt & quay ra QM2, sau đó quay vào & đóng QM1)",
+      "Lần lượt từ LC1 → LC2 → LC3 → LC4",
+      "Thực hiện đồng thời cả 3 trục LC5, LC6, LC7 cùng một lúc"
+    ],
+    "answer": 0,
+    "explain": "Theo Mục II.1 Chương 3, thứ tự tái lập tại phòng LT2 được thực hiện ngược lại từ LC7 → LC6 → LC5."
+  },
+  {
+    "id": 23,
+    "category": "Quản lý khóa liên động",
+    "time": 25,
+    "q": "Sau khi hoàn tất tái lập phụ tải về nguồn chính và cắt, quay máy cắt 52S1 (hoặc 52S10) ra vị trí ngắt (Disconnected), 02 chìa khóa mạch vòng LC được xử lý như thế nào?",
+    "options": [
+      "Thu hồi 02 chìa khóa mạch vòng LC và đưa về lưu giữ tại AOC",
+      "Cắm cố định tại ổ khóa trên mặt tủ MTS-LC1&3",
+      "Bàn giao trực tiếp cho Đội Cơ điện giữ",
+      "Treo trực tiếp trên tay nắm của máy cắt 52S4"
+    ],
+    "answer": 0,
+    "explain": "Theo Bước cuối cùng của quy trình tái lập (Mục II.1 & II.2), phải thu hồi 02 chìa khóa mạch vòng LC và lưu giữ tại AOC."
+  },
+  {
+    "id": 24,
+    "category": "Quy trình tái lập",
+    "time": 35,
+    "q": "Trong quy trình tái lập mạch vòng hạ thế (từ nguồn máy phát số 2 về nguồn lưới), sau khi cô lập tuyến mạch vòng (52S4 và 52S3 ở vị trí Disconnected), bước thao tác tiếp theo với máy phát và máy cắt 52S2 là gì?",
+    "options": [
+      "Nhấn STOP máy phát số 2 → Quay 52S2 vào vị trí làm việc → Chuyển 01 khóa liên động từ 52S3 sang 52S2 → Đóng 52S2",
+      "Quay 52S2 vào vị trí làm việc → Đóng 52S2 → Nhấn STOP máy phát số 2",
+      "Chuyển khóa liên động từ 52S2 sang 52S3 → Nhấn STOP máy phát số 2 → Đóng 52S3",
+      "Giữ máy phát số 2 chạy không tải 30 phút rồi mới chuyển khóa liên động sang 52S2"
+    ],
+    "answer": 0,
+    "explain": "Theo Bước 33-36 (Mục II.3): Nhấn STOP máy phát số 2, quay 52S2 vào làm việc, chuyển 01 khóa liên động từ 52S3 sang 52S2 và đóng 52S2."
+  },
+  {
+    "id": 25,
+    "category": "An toàn vận hành ATS",
+    "time": 25,
+    "q": "Đối với bộ chuyển đổi nguồn ATS-TMNB (cấp nguồn thang máy nội bộ tại LT1), quy định bắt buộc về chế độ vận hành trong suốt quá trình khai thác bình thường là gì?",
+    "options": [
+      "Luôn duy trì ở chế độ MAN (thủ công), tuyệt đối không để chế độ tự động (AUTO)",
+      "Luôn duy trì ở chế độ AUTO để tự động chuyển nguồn ngay khi mất điện lưới",
+      "Để ở chế độ LOCK để khóa cứng cả hai nguồn SI và SII",
+      "Ban ngày để chế độ AUTO, ban đêm chuyển sang chế độ MAN"
+    ],
+    "answer": 0,
+    "explain": "Theo Mục II.3a Chương 4: Bộ ATS-TMNB luôn được duy trì ở chế độ MAN trong suốt quá trình vận hành bình thường, tuyệt đối không để chế độ AUTO."
+  },
+  {
+    "id": 26,
+    "category": "An toàn vận hành ATS",
+    "time": 30,
+    "q": "Tại sao quy trình vận hành bắt buộc bộ ATS-TMNB không được để ở chế độ tự động (AUTO)?",
+    "options": [
+      "Để phòng ngừa rủi ro sốc điện, lỗi thiết bị điện tử biến tần của thang máy khi chuyển nguồn đột ngột và đảm bảo an toàn cho hành khách",
+      "Vì bộ ATS-TMNB không được trang bị bộ điều khiển tự động",
+      "Vì nguồn dự phòng mạch vòng không đủ công suất cấp cho thang máy hoạt động",
+      "Vì tiêu chuẩn IP của tủ không cho phép vận hành tự động"
+    ],
+    "answer": 0,
+    "explain": "Quy định nhằm đảm bảo an toàn tuyệt đối cho hệ thống thang máy nội bộ trước rủi ro sốc điện, lỗi biến tần khi chuyển nguồn và bảo vệ hành khách."
+  },
+  {
+    "id": 27,
+    "category": "Phối hợp vận hành ATS",
+    "time": 30,
+    "q": "Trình tự phối hợp 3 bước bắt buộc khi thực hiện chuyển nguồn cho hệ thống thang máy nội bộ (ATS-TMNB) là gì?",
+    "options": [
+      "Phối hợp Đội Cơ điện OFF nguồn thang máy hoàn tất → Thao tác chuyển nguồn bằng tay trên ATS-TMNB → Báo Đội Cơ điện ON lại nguồn và chạy test kiểm tra",
+      "Thao tác chuyển nguồn bằng tay trên ATS-TMNB → Báo Đội Cơ điện kiểm tra biến tần thang máy → Chạy test",
+      "Chuyển ATS sang AUTO → Ngắt nguồn chính → Đợi ATS tự chuyển sang nguồn phụ → Chuyển lại MAN",
+      "OFF nguồn thang máy → Bật chế độ AUTO trên ATS → ON lại nguồn thang máy"
+    ],
+    "answer": 0,
+    "explain": "Bắt buộc phải phối hợp Đội Cơ điện OFF hoàn toàn nguồn thang máy trước khi chuyển nguồn bằng tay trên ATS-TMNB, sau đó mới ON lại và chạy test."
+  },
+  {
+    "id": 28,
+    "category": "Thao tác thiết bị ATS",
+    "time": 25,
+    "q": "Để chuyển bộ ATS Schneider TransferPacT sang chế độ vận hành bằng tay (Manual), nhân viên vận hành thực hiện thao tác gạt cần gạt trên mặt trước thiết bị theo hướng nào?",
+    "options": [
+      "Gạt cần gạt từ trái sang phải (từ vị trí Auto sang Manual)",
+      "Gạt cần gạt từ phải sang trái (từ vị trí Manual sang Auto)",
+      "Nhấn giữ nút OFF màu đỏ trong 5 giây rồi rút cần gạt ra",
+      "Xoay công tắc cách điện (Dielectric Switch) từ Run sang Test"
+    ],
+    "answer": 0,
+    "explain": "Theo Mục II.2 Chương 4: Tại mặt trước bộ ATS, gạt cần gạt từ trái sang phải để chuyển sang chế độ Manual."
+  },
+  {
+    "id": 29,
+    "category": "Thao tác thiết bị ATS",
+    "time": 25,
+    "q": "Khi thao tác chuyển nguồn thủ công trên bộ ATS TransferPacT bằng chìa khóa cơ (từ nguồn SI sang nguồn SII hoặc ngược lại), góc xoay và lực siết tiêu chuẩn là bao nhiêu?",
+    "options": [
+      "Xoay thuận chiều kim đồng hồ 180°, lực xoay từ 2 đến 5 N·m",
+      "Xoay ngược chiều kim đồng hồ 90°, lực xoay từ 10 đến 15 N·m",
+      "Xoay thuận chiều kim đồng hồ 360°, lực xoay từ 5 đến 8 N·m",
+      "Xoay ngược chiều kim đồng hồ 180°, lực xoay dưới 1 N·m"
+    ],
+    "answer": 0,
+    "explain": "Theo Bước 4 Mục II.2 Chương 4: Xoay chìa khóa thuận chiều kim đồng hồ 180° với lực xoay 2...5 N·m."
+  },
+  {
+    "id": 30,
+    "category": "Quy định chung",
+    "time": 25,
+    "q": "Theo Quy định chung của tài liệu AHTHD25C, đơn vị nào soạn thảo, ban hành quy trình này và ai là người có thẩm quyền phê chuẩn việc sửa đổi, bổ sung?",
+    "options": [
+      "Công ty Cổ phần Đầu tư Khai thác Nhà ga Quốc tế Đà Nẵng (AHT) soạn thảo, ban hành; Tổng Giám đốc phê chuẩn sửa đổi, bổ sung",
+      "Nhà thầu Hoàng Lê Phát soạn thảo, ban hành; Trưởng phòng Kỹ thuật phê chuẩn sửa đổi",
+      "Cảng vụ Hàng không miền Trung ban hành; Giám đốc Cảng HKQT Đà Nẵng phê chuẩn",
+      "Đội Điện nước Công trình (ĐNCT) ban hành; Đội phó ĐNCT phê chuẩn sửa đổi"
+    ],
+    "answer": 0,
+    "explain": "Theo Mục I.2 & I.3 Chương 1: Quy trình do Công ty Cổ phần Đầu tư Khai thác Nhà ga Quốc tế Đà Nẵng soạn thảo, ban hành; việc sửa đổi, bổ sung phải được Tổng Giám đốc phê chuẩn."
+  }];
+    const STORAGE_KEY = "dnct_lc_exam_submissions_v1";
+    const EXAM_ACCESS_CODE = "MVLC";
+    const QUESTION_TIME_SECONDS = 15;
+
+    // =========================================================================
+    // BỘ TẠO SỐ NGẪU NHIÊN THEO SEED (XÁO TRỘN CỐ ĐỊNH THEO SỐ ID THÀNH VIÊN)
+    // =========================================================================
+    function hashSeed(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function mulberry32(a) {
+      return function() {
+        let t = a += 0x6D2B79F5;
+        t = Math.imul(t ^ t >>> 15, t | 1);
+        t ^= t + Math.imul(t ^ t >>> 7, t | 61);
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+
+    function seededShuffle(arr, rng) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function buildPersonalizedExam(memberId) {
+      const rng = mulberry32(hashSeed("DNCT-LC-2026-" + String(memberId)));
+      const shuffledQs = seededShuffle(QUESTION_BANK, rng);
+      return shuffledQs.map((item) => {
+        const indexedOpts = item.options.map((text, idx) => ({
+          text,
+          isCorrect: idx === item.answer
+        }));
+        const shuffledOpts = seededShuffle(indexedOpts, rng);
+        const newCorrectIdx = shuffledOpts.findIndex(o => o.isCorrect);
+        return {
+          id: item.id,
+          category: item.category,
+          time: item.time,
+          q: item.q,
+          options: shuffledOpts.map(o => o.text),
+          answer: newCorrectIdx,
+          explain: item.explain
+        };
+      });
+    }
+
+    // =========================================================================
+    // QUẢN LÝ TRẠNG THÁI BÀI THI
+    // =========================================================================
+    let state = {
+      activeMember: null,
+      examQuestions: [],
+      currentIndex: 0,
+      selectedOption: null,
+      userAnswers: [],
+      tabLeaves: 0,
+      isExamRunning: false,
+      startTimeMs: 0,
+      qTimeRemaining: QUESTION_TIME_SECONDS,
+      qTimerInterval: null,
+      totalTimerInterval: null,
+      lastSubmission: null
+    };
+
+    // Khởi tạo dropdown chọn nhanh thành viên
+    const selectQuick = document.getElementById("selectMemberQuick");
+    const inputId = document.getElementById("inputMemberId");
+    const inputName = document.getElementById("inputMemberName");
+    const inputExamCode = document.getElementById("inputExamCode");
+    const memberPreview = document.getElementById("memberPreview");
+    const memberPreviewText = document.getElementById("memberPreviewText");
+    const loginError = document.getElementById("loginError");
+
+    DNCT_MEMBERS.forEach(m => {
+      const opt = document.createElement("option");
+      opt.value = m.id;
+      opt.textContent = `${String(m.stt).padStart(2, '0')}. ${m.name} (ID: ${m.id})`;
+      selectQuick.appendChild(opt);
+    });
+
+    function syncMemberById(rawId) {
+      const cleanId = String(rawId || "").trim();
+      loginError.style.display = "none";
+      const found = DNCT_MEMBERS.find(m => m.id === cleanId);
+      if (found) {
+        inputName.value = found.name;
+        selectQuick.value = found.id;
+        memberPreview.classList.add("visible");
+        memberPreviewText.textContent = `Hợp lệ: STT ${found.stt} — ${found.name} (ID: ${found.id})`;
+        return found;
+      } else {
+        inputName.value = "";
+        selectQuick.value = "";
+        memberPreview.classList.remove("visible");
+        return null;
+      }
+    }
+
+    inputId.addEventListener("input", (e) => {
+      syncMemberById(e.target.value);
+    });
+
+    selectQuick.addEventListener("change", (e) => {
+      inputId.value = e.target.value;
+      syncMemberById(e.target.value);
+    });
+
+    inputExamCode.addEventListener("input", () => {
+      loginError.style.display = "none";
+    });
+
+    function getSubmissions() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveSubmission(record) {
+      const list = getSubmissions();
+      // Đảm bảo mỗi ID chỉ ghi nhận 01 lần nộp duy nhất
+      if (!list.some(item => item.id === record.id)) {
+        list.push(record);
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      }
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    // =========================================================================
+    // BẮT ĐẦU LÀM BÀI
+    // =========================================================================
+    document.getElementById("btnStartQuiz").addEventListener("click", () => {
+      const member = syncMemberById(inputId.value);
+      if (!member) {
+        loginError.textContent = "Vui lòng nhập đúng Số ID hoặc chọn tên của bạn trong danh sách 25 thành viên đội ĐNCT.";
+        loginError.style.display = "block";
+        return;
+      }
+
+      if (inputExamCode.value.trim().toUpperCase() !== EXAM_ACCESS_CODE) {
+        loginError.textContent = "Mã làm bài chưa chính xác. Vui lòng kiểm tra lại mã do admin cung cấp.";
+        loginError.style.display = "block";
+        inputExamCode.focus();
+        return;
+      }
+
+      const existing = getSubmissions().find(s => s.id === member.id);
+      if (existing) {
+        loginError.textContent = `Thành viên ${member.name} (ID: ${member.id}) đã hoàn thành và nộp bài trước đó (Điểm: ${existing.score10}). Mỗi thành viên chỉ được nộp 01 lần duy nhất.`;
+        loginError.style.display = "block";
+        return;
+      }
+
+      state.activeMember = member;
+      state.examQuestions = buildPersonalizedExam(member.id);
+      state.currentIndex = 0;
+      state.selectedOption = null;
+      state.userAnswers = [];
+      state.tabLeaves = 0;
+      state.isExamRunning = true;
+      state.startTimeMs = Date.now();
+
+      document.getElementById("tabLeaveCount").textContent = "0";
+      document.getElementById("activeCandidateName").textContent = member.name;
+      document.getElementById("activeCandidateId").textContent = member.id;
+      document.getElementById("qExamCode").textContent = `Mã đề: DNCT-${member.id}`;
+
+      document.getElementById("viewLogin").classList.add("hidden");
+      document.getElementById("viewResult").classList.add("hidden");
+      document.getElementById("viewRanking").classList.add("hidden");
+      document.getElementById("viewQuiz").classList.remove("hidden");
+
+      startTotalTimer();
+      renderQuestion();
+    });
+
+    function startTotalTimer() {
+      clearInterval(state.totalTimerInterval);
+      state.totalTimerInterval = setInterval(() => {
+        if (!state.isExamRunning) return;
+        const elapsed = Math.floor((Date.now() - state.startTimeMs) / 1000);
+        document.getElementById("totalElapsed").textContent = formatTime(elapsed);
+      }, 500);
+    }
+
+    function renderQuestion() {
+      clearInterval(state.qTimerInterval);
+      const qObj = state.examQuestions[state.currentIndex];
+      const total = state.examQuestions.length;
+      state.selectedOption = null;
+
+      document.getElementById("qCounter").textContent = `Câu ${state.currentIndex + 1} / ${total}`;
+      document.getElementById("qCategory").textContent = qObj.category;
+      document.getElementById("progressFill").style.width = `${((state.currentIndex + 1) / total) * 100}%`;
+      document.getElementById("questionText").textContent = qObj.q;
+
+      const btnNext = document.getElementById("btnNextQuestion");
+      btnNext.textContent = (state.currentIndex === total - 1) ? "Nộp bài thi ✓" : "Câu tiếp theo →";
+
+      const grid = document.getElementById("optionsGrid");
+      grid.innerHTML = "";
+      const labels = ["A", "B", "C", "D"];
+
+      qObj.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.innerHTML = `<span class="option-key">${labels[idx]}</span><span>${optText}</span>`;
+        btn.addEventListener("click", () => {
+          state.selectedOption = idx;
+          document.querySelectorAll(".option-btn").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+        });
+        grid.appendChild(btn);
+      });
+
+      // Đếm ngược cố định 15 giây cho từng câu hỏi.
+      const questionDurationMs = QUESTION_TIME_SECONDS * 1000;
+      const questionStartedAt = Date.now();
+      state.qTimeRemaining = QUESTION_TIME_SECONDS;
+      const countdownEl = document.getElementById("qTimeLeft");
+      const countdownBox = document.getElementById("qCountdownBox");
+      const timerProgress = document.getElementById("timerProgressFill");
+      const timerProgressTrack = timerProgress.parentElement;
+      countdownEl.textContent = state.qTimeRemaining;
+      timerProgress.style.width = "100%";
+      timerProgressTrack.setAttribute("aria-valuenow", String(QUESTION_TIME_SECONDS));
+      countdownBox.classList.remove("urgent");
+
+      state.qTimerInterval = setInterval(() => {
+        if (!state.isExamRunning) return;
+        const remainingMs = Math.max(0, questionDurationMs - (Date.now() - questionStartedAt));
+        state.qTimeRemaining = Math.ceil(remainingMs / 1000);
+        countdownEl.textContent = state.qTimeRemaining;
+        timerProgress.style.width = `${(remainingMs / questionDurationMs) * 100}%`;
+        timerProgressTrack.setAttribute("aria-valuenow", String(state.qTimeRemaining));
+        countdownBox.classList.toggle("urgent", remainingMs <= 5000);
+        if (remainingMs <= 0) {
+          clearInterval(state.qTimerInterval);
+          closeModal("modalSkipConfirm");
+          advanceQuestion();
+        }
+      }, 100);
+    }
+
+    document.getElementById("btnNextQuestion").addEventListener("click", () => {
+      if (state.selectedOption === null) {
+        openModal("modalSkipConfirm");
+      } else {
+        advanceQuestion();
+      }
+    });
+
+    function confirmSkipQuestion() {
+      closeModal("modalSkipConfirm");
+      advanceQuestion();
+    }
+
+    function advanceQuestion() {
+      clearInterval(state.qTimerInterval);
+      const qObj = state.examQuestions[state.currentIndex];
+      state.userAnswers.push({
+        qId: qObj.id,
+        category: qObj.category,
+        question: qObj.q,
+        options: qObj.options,
+        selected: state.selectedOption,
+        correct: qObj.answer,
+        isCorrect: state.selectedOption === qObj.answer,
+        explain: qObj.explain
+      });
+
+      if (state.currentIndex + 1 < state.examQuestions.length) {
+        state.currentIndex++;
+        renderQuestion();
+      } else {
+        finishExam("Hoàn thành đủ 30 câu hỏi");
+      }
+    }
+
+    // =========================================================================
+    // GIÁM SÁT CHUYỂN TAB / RỜI MÀN HÌNH (TỐI ĐA 3 LẦN)
+    // =========================================================================
+    function registerTabViolation() {
+      if (!state.isExamRunning) return;
+      state.tabLeaves++;
+      document.getElementById("tabLeaveCount").textContent = state.tabLeaves;
+
+      if (state.tabLeaves > 3) {
+        closeModal("modalTabWarn");
+        closeModal("modalSkipConfirm");
+        // Ghi nhận các câu chưa làm là bỏ trống
+        while (state.userAnswers.length < state.examQuestions.length) {
+          const qObj = state.examQuestions[state.userAnswers.length];
+          state.userAnswers.push({
+            qId: qObj.id,
+            category: qObj.category,
+            question: qObj.q,
+            options: qObj.options,
+            selected: null,
+            correct: qObj.answer,
+            isCorrect: false,
+            explain: qObj.explain
+          });
+        }
+        finishExam("Tự động thu bài do rời màn hình quá 3 lần");
+      } else {
+        document.getElementById("modalTabWarnText").innerHTML =
+          `Bạn đã rời khỏi màn hình thi <strong>${state.tabLeaves}/3 lần</strong>. Hệ thống đã ghi nhận vào biên bản điểm. Nếu vượt quá 3 lần bài thi sẽ tự động kết thúc!`;
+        openModal("modalTabWarn");
+      }
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && state.isExamRunning) {
+        registerTabViolation();
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      if (state.isExamRunning) {
+        registerTabViolation();
+      }
+    });
+
+    // =========================================================================
+    // HOÀN THÀNH & LẬP BIÊN BẢN ĐIỂM
+    // =========================================================================
+    function finishExam(reason) {
+      if (!state.isExamRunning) return;
+      state.isExamRunning = false;
+      clearInterval(state.qTimerInterval);
+      clearInterval(state.totalTimerInterval);
+
+      const durationSec = Math.max(1, Math.floor((Date.now() - state.startTimeMs) / 1000));
+      const correctCount = state.userAnswers.filter(a => a.isCorrect).length;
+      const totalCount = state.examQuestions.length;
+      const score10 = ((correctCount / totalCount) * 10).toFixed(2);
+      const examCode = `DNCT-${state.activeMember.id}`;
+
+      const submission = {
+        id: state.activeMember.id,
+        stt: state.activeMember.stt,
+        name: state.activeMember.name,
+        examCode,
+        score10: parseFloat(score10),
+        score10Text: score10,
+        correctCount,
+        totalCount,
+        durationSec,
+        durationText: formatTime(durationSec),
+        tabLeaves: state.tabLeaves,
+        reason,
+        submittedAt: new Date().toLocaleString("vi-VN"),
+        details: state.userAnswers
+      };
+
+      state.lastSubmission = submission;
+      saveSubmission(submission);
+
+      document.getElementById("resultStatusBadge").textContent = reason;
+      document.getElementById("resultCandidateLine").textContent =
+        `Thí sinh: ${submission.name} • Số ID: ${submission.id} • Nộp lúc: ${submission.submittedAt}`;
+      document.getElementById("resScore10").textContent = submission.score10Text;
+      document.getElementById("resCorrect").textContent = `${correctCount} / ${totalCount}`;
+      document.getElementById("resExamCode").textContent = examCode;
+      document.getElementById("resDuration").textContent = submission.durationText;
+      document.getElementById("resTabLeaves").textContent = submission.tabLeaves;
+
+      renderReviewDetails(submission.details);
+
+      document.getElementById("viewQuiz").classList.add("hidden");
+      document.getElementById("viewResult").classList.remove("hidden");
+    }
+
+    function renderReviewDetails(details) {
+      const panel = document.getElementById("reviewPanel");
+      const labels = ["A", "B", "C", "D"];
+      panel.innerHTML = details.map((d, i) => {
+        const userChoice = d.selected !== null ? `${labels[d.selected]}. ${d.options[d.selected]}` : "<em>Bỏ trống (hết giờ / bỏ qua)</em>";
+        const rightChoice = `${labels[d.correct]}. ${d.options[d.correct]}`;
+        return `
+          <div class="review-item ${d.isCorrect ? 'correct' : 'wrong'}">
+            <div class="review-q">Câu ${i + 1} [${d.category}]: ${d.question}</div>
+            <div class="review-ans">Bạn chọn: <strong style="color:${d.isCorrect ? 'var(--success)' : 'var(--danger)'}">${userChoice}</strong></div>
+            ${!d.isCorrect ? `<div class="review-ans">Đáp án đúng: <strong style="color:var(--success)">${rightChoice}</strong></div>` : ''}
+            <div class="review-exp"><strong>Giải thích kỹ thuật:</strong> ${d.explain}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleReviewPanel() {
+      document.getElementById("reviewPanel").classList.toggle("open");
+    }
+
+    function downloadReportJson() {
+      if (!state.lastSubmission) return;
+      const blob = new Blob([JSON.stringify(state.lastSubmission, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `BienBan_MachVongLC_ID${state.lastSubmission.id}_${state.lastSubmission.name.replace(/\s+/g, '_')}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // BẢNG XẾP HẠNG & XUẤT CSV
+    // =========================================================================
+    function renderRanking() {
+      const list = getSubmissions().slice().sort((a, b) => {
+        if (b.score10 !== a.score10) return b.score10 - a.score10;
+        if (a.tabLeaves !== b.tabLeaves) return a.tabLeaves - b.tabLeaves;
+        return a.durationSec - b.durationSec;
+      });
+
+      document.getElementById("rkTotal").textContent = `${list.length} / ${DNCT_MEMBERS.length}`;
+      if (list.length > 0) {
+        const maxScore = Math.max(...list.map(x => x.score10)).toFixed(2);
+        const avgScore = (list.reduce((s, x) => s + x.score10, 0) / list.length).toFixed(2);
+        const cleanCount = list.filter(x => x.tabLeaves === 0).length;
+        document.getElementById("rkMax").textContent = maxScore;
+        document.getElementById("rkAvg").textContent = avgScore;
+        document.getElementById("rkClean").textContent = cleanCount;
+      } else {
+        document.getElementById("rkMax").textContent = "0.00";
+        document.getElementById("rkAvg").textContent = "0.00";
+        document.getElementById("rkClean").textContent = "0";
+      }
+
+      const tbody = document.getElementById("rankingTbody");
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:24px;">Chưa có thành viên nào nộp bài kiểm tra này.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((item, idx) => {
+        const rankClass = idx === 0 ? "rank-1" : idx === 1 ? "rank-2" : idx === 2 ? "rank-3" : "";
+        return `
+          <tr>
+            <td><span class="rank-badge ${rankClass}">${idx + 1}</span></td>
+            <td style="font-family:'JetBrains Mono',monospace; font-weight:700;">${item.id}</td>
+            <td style="font-weight:700; color:var(--navy);">${item.name}</td>
+            <td style="font-family:'JetBrains Mono',monospace;">${item.examCode}</td>
+            <td style="font-family:'JetBrains Mono',monospace; font-weight:800; color:var(--navy);">${item.score10Text}</td>
+            <td>${item.correctCount} / ${item.totalCount}</td>
+            <td style="font-family:'JetBrains Mono',monospace;">${item.durationText}</td>
+            <td><span style="color:${item.tabLeaves === 0 ? 'var(--success)' : 'var(--danger)'}; font-weight:700;">${item.tabLeaves}</span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function exportAllResultsCsv() {
+      const list = getSubmissions();
+      if (list.length === 0) {
+        alert("Chưa có dữ liệu bài nộp để xuất file CSV.");
+        return;
+      }
+      const headers = ["Hang", "So_ID", "Ho_va_Ten", "Ma_De", "Diem_He_10", "So_Cau_Dung", "Thoi_Gian", "So_Lan_Roi_Tab", "Thoi_Diem_Nop"];
+      const sorted = list.slice().sort((a, b) => b.score10 - a.score10 || a.tabLeaves - b.tabLeaves || a.durationSec - b.durationSec);
+      const rows = sorted.map((r, i) => [
+        i + 1, r.id, `"${r.name}"`, r.examCode, r.score10Text, `${r.correctCount}/${r.totalCount}`, r.durationText, r.tabLeaves, `"${r.submittedAt}"`
+      ].join(";"));
+      const csvContent = "\uFEFF" + [headers.join(";"), ...rows].join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Ket_Qua_Kiem_Tra_Mach_Vong_LC_DNCT.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================================================================
+    // ĐIỀU HƯỚNG TAB & MODAL
+    // =========================================================================
+    function switchView(view) {
+      if (state.isExamRunning && view === "ranking") {
+        alert("Bạn đang trong thời gian làm bài thi, không thể chuyển sang xem Bảng xếp hạng!");
+        return;
+      }
+      const tabQuiz = document.getElementById("tabQuizBtn");
+      const tabRank = document.getElementById("tabRankBtn");
+
+      if (view === "ranking") {
+        tabQuiz.classList.remove("active");
+        tabRank.classList.add("active");
+        document.getElementById("viewLogin").classList.add("hidden");
+        document.getElementById("viewQuiz").classList.add("hidden");
+        document.getElementById("viewResult").classList.add("hidden");
+        document.getElementById("viewRanking").classList.remove("hidden");
+        renderRanking();
+      } else {
+        tabRank.classList.remove("active");
+        tabQuiz.classList.add("active");
+        document.getElementById("viewRanking").classList.add("hidden");
+        if (state.lastSubmission) {
+          document.getElementById("viewResult").classList.remove("hidden");
+        } else {
+          document.getElementById("viewLogin").classList.remove("hidden");
+        }
+      }
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+  </script>
+</body>
+</html>
