@@ -888,6 +888,113 @@
       font-size: 0.8rem;
       color: var(--text-muted);
     }
+
+    /* Cloud Sync & Admin Controls */
+    .cloud-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+    }
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+    }
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .sync-badge.live { color: #047857; background: #ECFDF5; border: 1px solid #A7F3D0; }
+    .sync-badge.loading { color: #1D4ED8; background: #EFF6FF; border: 1px solid #BFDBFE; }
+    .sync-badge.warn { color: #B45309; background: #FFFBEB; border: 1px solid #FDE68A; }
+    .admin-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .admin-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #EEF2FF;
+      color: var(--navy);
+      border: 1px solid #C7D2FE;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+    .btn-xs {
+      padding: 6px 11px !important;
+      font-size: 0.78rem !important;
+      width: auto !important;
+    }
+    .btn-row-del {
+      border: 1px solid #FECACA;
+      background: #FEF2F2;
+      color: #DC2626;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-row-del:hover { background: #FEE2E2; }
+    .save-status {
+      margin: 0 auto 14px;
+      max-width: 560px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-align: center;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .save-status.ok { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+    .save-status.err { background: #FEF2F2; border-color: #FECACA; color: #991B1B; }
+    .save-status.pending { background: #EFF6FF; border-color: #BFDBFE; color: #1E40AF; }
+    .admin-test-banner {
+      display: none;
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #EEF2FF;
+      border: 1px solid #C7D2FE;
+      color: var(--navy);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+    .admin-test-banner.visible { display: block; }
+    .admin-col { display: none; }
+    body.is-admin .admin-col { display: table-cell; }
+    .inline-config-notice {
+      display: none;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #FFFBEB;
+      border: 1px solid #FCD34D;
+      color: #92400E;
+      font-size: 0.82rem;
+      line-height: 1.45;
+    }
+    .inline-config-notice.visible { display: block; }
   </style>
 </head>
 <body>
@@ -941,7 +1048,8 @@
 
       <div class="login-grid">
         <div>
-          <div id="loginError" class="alert-inline error"></div>
+          <div class="admin-test-banner" id="adminTestBanner"></div>
+          <div class="error-box" id="loginError"></div>
 
           <div class="form-group">
             <label class="form-label" for="inputMemberId">
@@ -950,7 +1058,10 @@
             </label>
             <input type="text" id="inputMemberId" class="form-control" placeholder="Nhập số ID của bạn (VD: 101, 46, 641...)" autocomplete="off" />
             <div class="id-hint">Hệ thống tự động tra cứu họ và tên theo danh sách 25 thành viên đội ĐNCT.</div>
-            <div id="memberPreview" class="member-preview">
+            <div class="inline-config-notice" id="loginConfigNotice">
+            <strong>Chế độ tạm cục bộ:</strong> Chưa điền cấu hình <code>FIREBASE_CONFIG</code> trong file <code>index.html</code> nên kết quả chỉ lưu trên máy này. Sau khi dán cấu hình Firebase, cả 25 điện thoại sẽ tự động đồng bộ.
+          </div>
+          <div class="member-preview" id="memberPreview">
               <span>✓</span>
               <span id="memberPreviewText">Đã xác nhận thành viên</span>
             </div>
@@ -992,7 +1103,7 @@
           <h3><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 4h11a2 2 0 0 1 2 2v14H8a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path d="M5 17a3 3 0 0 1 3-3h13M9 8h8M9 11h6"/></svg> Quy chế làm bài</h3>
           <ul class="rules-list">
             <li><strong>30 câu hỏi</strong> trắc nghiệm về hệ thống mạch vòng LC (cấu tạo tủ MTS-LC, sơ đồ LT1/LT2, quy trình thao tác & ATS-TMNB).</li>
-            <li>Mỗi câu có <strong>25 giây</strong>. Hết giờ hệ thống tự chuyển câu tiếp theo, <strong>không quay lại</strong>.</li>
+            <li>Mỗi câu có <strong>30 giây</strong>. Hết giờ hệ thống tự chuyển câu tiếp theo, <strong>không quay lại</strong>.</li>
             <li>Thứ tự câu hỏi và đáp án <strong>A/B/C/D được xáo trộn riêng theo Số ID</strong> của từng thành viên.</li>
             <li>Không chuyển tab hoặc rời màn hình. Quá <strong>3 lần</strong> hệ thống tự động thu bài.</li>
             <li>Mỗi thành viên chỉ được ghi nhận <strong>01 lần nộp duy nhất</strong> trong đợt thi.</li>
@@ -1012,9 +1123,9 @@
         <div class="countdown-wrap">
           <div class="q-countdown" id="qCountdownBox">
             <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6M12 2v3"/></svg>
-            <span>Thời gian:</span> <span id="qTimeLeft" aria-live="polite">25</span>s
+            <span>Thời gian:</span> <span id="qTimeLeft" aria-live="polite">30</span>s
           </div>
-          <div class="timer-progress-track" role="progressbar" aria-label="Thời gian còn lại" aria-valuemin="0" aria-valuemax="25" aria-valuenow="25">
+          <div class="timer-progress-track" role="progressbar" aria-label="Thời gian còn lại" aria-valuemin="0" aria-valuemax="30" aria-valuenow="30">
             <div class="timer-progress-fill" id="timerProgressFill"></div>
           </div>
         </div>
@@ -1070,6 +1181,7 @@
         </div>
       </div>
 
+      <div class="save-status pending hidden" id="resultSaveStatus"></div>
       <div class="result-actions">
         <button type="button" class="btn btn-primary" style="width:auto;" onclick="switchView('ranking')">
           <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 19V5M4 19h17M8 16v-5M13 16V7M18 16V3"/></svg>
@@ -1078,6 +1190,9 @@
         <button type="button" class="btn btn-outline" onclick="downloadReportJson()">
           <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
           Tải biên bản (.json)
+        </button>
+        <button type="button" class="btn btn-teal hidden" id="btnAdminRetake" style="width:auto;" onclick="adminRetakeQuiz()">
+          Làm lại bài (Admin Test)
         </button>
         <button type="button" class="btn btn-outline" onclick="toggleReviewPanel()">
           <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -1104,9 +1219,31 @@
             <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 10h16M10 4v16M15 14h2M7 14h1M15 17h2M7 17h1"/></svg>
             Xuất Excel (.csv)
           </button>
-          <button type="button" class="btn btn-outline" style="padding:8px 14px; font-size:0.84rem;" onclick="renderRanking()">
+          <button type="button" class="btn btn-outline" style="padding:8px 14px; font-size:0.84rem;" onclick="manualRefreshRanking()">
             <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 11.6-2L20 12M4 12l2.9 5a7 7 0 0 0 11.6-2"/></svg>
             Làm mới
+          </button>
+        </div>
+      </div>
+
+      <div class="cloud-bar">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="sync-badge loading" id="cloudSyncBadge">
+            <span class="sync-dot"></span>
+            <span id="cloudSyncText">Đang kết nối máy chủ...</span>
+          </span>
+          <span style="color:var(--text-muted); font-size:0.78rem;" id="cloudSyncSub"></span>
+        </div>
+        <div class="admin-actions" id="adminControls">
+          <button type="button" class="btn btn-outline btn-xs" id="btnAdminLogin" onclick="adminSignIn()">
+            Đăng nhập Admin (Google)
+          </button>
+          <span class="admin-chip hidden" id="adminChip">Admin: vn.phuoc235@gmail.com</span>
+          <button type="button" class="btn btn-danger btn-xs hidden" id="btnResetAll" onclick="openResetConfirm()">
+            Reset toàn bộ kết quả
+          </button>
+          <button type="button" class="btn btn-outline btn-xs hidden" id="btnAdminLogout" onclick="adminSignOut()">
+            Đăng xuất
           </button>
         </div>
       </div>
@@ -1142,6 +1279,7 @@
               <th>Số câu đúng</th>
               <th>Thời gian</th>
               <th>Rời tab</th>
+              <th class="admin-col" style="text-align:center;">Xóa</th>
             </tr>
           </thead>
           <tbody id="rankingTbody"></tbody>
@@ -1167,6 +1305,32 @@
     </div>
   </div>
 
+  <!-- MODAL 3: ADMIN RESET ALL CONFIRM -->
+  <div class="modal-backdrop" id="modalResetConfirm">
+    <div class="modal-box">
+      <div class="modal-icon warn">!</div>
+      <h3>Reset toàn bộ kết quả bảng xếp hạng?</h3>
+      <p>Thao tác này sẽ xóa <strong>toàn bộ bài nộp</strong> trên máy chủ để chuẩn bị cho đợt làm bài chính thức. Khuyến nghị xuất file Excel (.csv) lưu lại trước khi xóa.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modalResetConfirm')">Hủy</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmResetAll" onclick="confirmResetAllResults()">Xác nhận Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: ADMIN DELETE SINGLE ROW CONFIRM -->
+  <div class="modal-backdrop" id="modalDeleteRowConfirm">
+    <div class="modal-box">
+      <div class="modal-icon warn">!</div>
+      <h3>Xóa kết quả thành viên này?</h3>
+      <p id="modalDeleteRowText">Bạn có chắc muốn xóa bài nộp này khỏi bảng xếp hạng?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeModal('modalDeleteRowConfirm')">Hủy</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmDeleteRow" onclick="confirmDeleteSingleRow()">Xóa dòng này</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL 2: UNANSWERED CONFIRM -->
   <div class="modal-backdrop" id="modalSkipConfirm">
     <div class="modal-box">
@@ -1184,7 +1348,7 @@
     // =========================================================================
     // DỮ LIỆU THÀNH VIÊN ĐỘI ĐNCT (25 THÀNH VIÊN) & BỘ 30 CÂU HỎI MẠCH VÒNG LC
     // =========================================================================
-    const DNCT_MEMBERS = [{"stt":1,"id":"101","name":"Nguyễn Văn Đức"},{"stt":2,"id":"46","name":"Nguyễn Đức Linh Rin"},{"stt":3,"id":"48","name":"Nguyễn Hữu Hạnh"},{"stt":4,"id":"174","name":"Lê Nhật Trình"},{"stt":5,"id":"135","name":"Phạm Hà"},{"stt":6,"id":"136","name":"Nguyễn Mạnh Dũng"},{"stt":7,"id":"146","name":"Đào Phú Nhân"},{"stt":8,"id":"212","name":"Lê Văn Quang"},{"stt":9,"id":"177","name":"Vy Ngọc Phước"},{"stt":10,"id":"92","name":"Lê Đức Chiến"},{"stt":11,"id":"43","name":"Nguyễn Duy Kích"},{"stt":12,"id":"86","name":"Lê Kim Trọng"},{"stt":13,"id":"563","name":"Đỗ Hữu Thi"},{"stt":14,"id":"562","name":"Nguyễn Thị Vi Na"},{"stt":15,"id":"161","name":"Nguyễn Xuân Sen"},{"stt":16,"id":"70","name":"Phạm Tuấn Nam"},{"stt":17,"id":"495","name":"Phan Quốc Tiến"},{"stt":18,"id":"273","name":"Nguyễn Đại Huynh"},{"stt":19,"id":"61","name":"Nguyễn Quốc Vương"},{"stt":20,"id":"130","name":"Phạm Thành Công"},{"stt":21,"id":"56","name":"Huỳnh Ngọc Thông"},{"stt":22,"id":"204","name":"Hoàng Văn Toàn"},{"stt":23,"id":"641","name":"Đặng Duy Tuân"},{"stt":24,"id":"388","name":"Nguyễn Mạnh Hùng"},{"stt":25,"id":"112","name":"Nguyễn Văn Tuấn"}];
+    const DNCT_MEMBERS = [{"stt":1,"id":"101","name":"Nguyễn Văn Đức"},{"stt":2,"id":"46","name":"Nguyễn Đức Linh Rin"},{"stt":3,"id":"48","name":"Nguyễn Hữu Hạnh"},{"stt":4,"id":"174","name":"Lê Nhật Trình"},{"stt":5,"id":"135","name":"Phạm Hà"},{"stt":6,"id":"136","name":"Nguyễn Mạnh Dũng"},{"stt":7,"id":"146","name":"Đào Phú Nhân"},{"stt":8,"id":"212","name":"Lê Văn Quang"},{"stt":9,"id":"177","name":"Vy Ngọc Phước"},{"stt":10,"id":"92","name":"Lê Đức Chiến"},{"stt":11,"id":"43","name":"Nguyễn Duy Kích"},{"stt":12,"id":"86","name":"Lê Kim Trọng"},{"stt":13,"id":"563","name":"Đỗ Hữu Thi"},{"stt":14,"id":"562","name":"Nguyễn Thị Vi Na"},{"stt":15,"id":"161","name":"Nguyễn Xuân Sen"},{"stt":16,"id":"70","name":"Phạm Tuấn Nam"},{"stt":17,"id":"495","name":"Phan Quốc Tiến"},{"stt":18,"id":"273","name":"Nguyễn Đại Huynh"},{"stt":19,"id":"61","name":"Nguyễn Quốc Vương"},{"stt":20,"id":"130","name":"Phạm Thành Công"},{"stt":21,"id":"56","name":"Huỳnh Ngọc Thông"},{"stt":22,"id":"204","name":"Hoàng Văn Toàn"},{"stt":23,"id":"641","name":"Đặng Duy Tuân"},{"stt":24,"id":"00197","name":"Nguyễn Mạnh Hùng"},{"stt":25,"id":"00118","name":"Nguyễn Văn Tuấn"}];
     const QUESTION_BANK = [{
     "id": 1,
     "category": "Thông số & Thiết kế",
@@ -1605,9 +1769,34 @@
     "answer": 0,
     "explain": "Theo Mục I.2 & I.3 Chương 1: Quy trình do Công ty Cổ phần Đầu tư Khai thác Nhà ga Quốc tế Đà Nẵng soạn thảo, ban hành; việc sửa đổi, bổ sung phải được Tổng Giám đốc phê chuẩn."
   }];
-    const STORAGE_KEY = "dnct_lc_exam_submissions_v1";
+    const STORAGE_KEY = "dnct_lc_exam_submissions_v2";
+    const ADMIN_ID = "177";
+    const ADMIN_EMAIL = "vn.phuoc235@gmail.com";
+
+    // Bộ đệm danh sách bài nộp đồng bộ từ Firestore (hoặc localStorage nếu chưa cấu hình Firebase)
+    let cloudSubmissions = [];
+    let cloudMode = "loading"; // "cloud" | "local" | "error" | "loading"
+    let currentAdminUser = null;
+    let pendingDeleteId = null;
+
+    function escHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function isAdminSignedIn() {
+      return Boolean(
+        currentAdminUser &&
+        String(currentAdminUser.email || "").toLowerCase() === ADMIN_EMAIL.toLowerCase() &&
+        currentAdminUser.emailVerified !== false
+      );
+    }
     const EXAM_ACCESS_CODE = "MVLC";
-    const QUESTION_TIME_SECONDS = 25;
+    const QUESTION_TIME_SECONDS = 30;
 
     // =========================================================================
     // BỘ TẠO SỐ NGẪU NHIÊN THEO SEED (XÁO TRỘN CỐ ĐỊNH THEO SỐ ID THÀNH VIÊN)
@@ -1704,11 +1893,23 @@
         selectQuick.value = found.id;
         memberPreview.classList.add("visible");
         memberPreviewText.textContent = `Hợp lệ: STT ${found.stt} — ${found.name} (ID: ${found.id})`;
+        const banner = document.getElementById("adminTestBanner");
+        if (found.id === ADMIN_ID) {
+          if (cloudMode === "local" || isAdminSignedIn()) {
+            banner.innerHTML = `Tài khoản Admin <strong>${escHtml(found.name)} (ID: ${ADMIN_ID})</strong>: được phép làm bài test nhiều lần thoải mái, lần nộp mới sẽ ghi đè kết quả test cũ.`;
+          } else {
+            banner.innerHTML = `Tài khoản Admin <strong>${escHtml(found.name)} (ID: ${ADMIN_ID})</strong>: để test ghi đè nhiều lần và Reset kết quả, vui lòng nhấn <a href="javascript:void(0)" onclick="adminSignIn()" style="color:#1D4ED8;font-weight:800;text-decoration:underline;">Đăng nhập Admin (${ADMIN_EMAIL})</a>.`;
+          }
+          banner.classList.add("visible");
+        } else {
+          banner.classList.remove("visible");
+        }
         return found;
       } else {
         inputName.value = "";
         selectQuick.value = "";
         memberPreview.classList.remove("visible");
+        document.getElementById("adminTestBanner").classList.remove("visible");
         return null;
       }
     }
@@ -1726,7 +1927,7 @@
       loginError.style.display = "none";
     });
 
-    function getSubmissions() {
+    function getLocalSubmissions() {
       try {
         return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
       } catch (e) {
@@ -1734,14 +1935,103 @@
       }
     }
 
-    function saveSubmission(record) {
-      const list = getSubmissions();
-      // Đảm bảo mỗi ID chỉ ghi nhận 01 lần nộp duy nhất
-      if (!list.some(item => item.id === record.id)) {
+    function saveLocalSubmission(record) {
+      const list = getLocalSubmissions();
+      const idx = list.findIndex(item => item.id === record.id);
+      if (idx >= 0) {
+        if (record.id === ADMIN_ID) {
+          list[idx] = record;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        }
+      } else {
         list.push(record);
         localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
       }
     }
+
+    function getSubmissions() {
+      if (cloudMode === "cloud") return cloudSubmissions.slice();
+      return getLocalSubmissions();
+    }
+
+    // Lưu chỉ các trường tóm tắt lên Firestore (gọn nhẹ, an toàn, không lộ bộ đề)
+    function buildSummaryRecord(record) {
+      return {
+        id: String(record.id),
+        stt: Number(record.stt),
+        name: String(record.name),
+        examCode: String(record.examCode),
+        score10: Number(record.score10),
+        score10Text: String(record.score10Text),
+        correctCount: Number(record.correctCount),
+        totalCount: Number(record.totalCount),
+        durationSec: Number(record.durationSec),
+        durationText: String(record.durationText),
+        tabLeaves: Number(record.tabLeaves),
+        reason: String(record.reason || "Đã nộp bài"),
+        submittedAt: String(record.submittedAt),
+        submittedAtMs: Date.now()
+      };
+    }
+
+    function setSaveStatus(kind, msg) {
+      const el = document.getElementById("resultSaveStatus");
+      if (!el) return;
+      el.classList.remove("hidden", "ok", "err", "pending");
+      el.classList.add(kind);
+      el.innerHTML = msg;
+    }
+
+    async function saveSubmission(record) {
+      const summary = buildSummaryRecord(record);
+      if (cloudMode === "cloud" && window.MVLC_CLOUD) {
+        setSaveStatus("pending", "Đang đồng bộ kết quả lên bảng xếp hạng chung...");
+        try {
+          await window.MVLC_CLOUD.save(summary, record.id === ADMIN_ID && isAdminSignedIn());
+          // Cập nhật tạm vào bộ nhớ cục bộ để hiển thị ngay lập tức
+          const idx = cloudSubmissions.findIndex(x => x.id === summary.id);
+          if (idx >= 0) cloudSubmissions[idx] = summary;
+          else cloudSubmissions.push(summary);
+          setSaveStatus(
+            "ok",
+            record.id === ADMIN_ID
+              ? "Đã lưu kết quả Admin Test lên máy chủ. Bạn có thể làm lại hoặc Reset kết quả bất cứ lúc nào."
+              : "Đã đồng bộ kết quả lên bảng xếp hạng chung cho tất cả thiết bị!"
+          );
+          return true;
+        } catch (err) {
+          console.error("Firestore save error:", err);
+          const code = err && err.code ? err.code : "";
+          if (code === "permission-denied") {
+            setSaveStatus(
+              "err",
+              record.id === ADMIN_ID && !isAdminSignedIn()
+                ? `ID 177 đã có kết quả test trước đó. Vui lòng <a href="javascript:void(0)" onclick="adminSignIn()" style="color:#991B1B;text-decoration:underline;font-weight:800;">Đăng nhập Admin (${ADMIN_EMAIL})</a> rồi bấm <a href="javascript:void(0)" onclick="retrySaveSubmission()" style="color:#991B1B;text-decoration:underline;font-weight:800;">Ghi đè lại</a>.`
+                : "Tài khoản này đã nộp bài trước đó trên hệ thống (mỗi thành viên chỉ được nộp 01 lần duy nhất)."
+            );
+          } else {
+            setSaveStatus(
+              "err",
+              `Không gửi được lên máy chủ (kiểm tra mạng). <a href="javascript:void(0)" onclick="retrySaveSubmission()" style="color:#991B1B;text-decoration:underline;font-weight:800;">Thử gửi lại</a> hoặc tải biên bản .json để dự phòng.`
+            );
+          }
+          return false;
+        }
+      } else {
+        saveLocalSubmission(summary);
+        setSaveStatus(
+          "pending",
+          "Đã lưu tạm trên thiết bị này (chưa cấu hình Firebase). Hãy dán FIREBASE_CONFIG để đồng bộ cả 25 điện thoại."
+        );
+        return true;
+      }
+    }
+
+    window.retrySaveSubmission = async function() {
+      if (state.lastSubmission) {
+        await saveSubmission(state.lastSubmission);
+      }
+    };
 
     function formatTime(sec) {
       const m = Math.floor(sec / 60);
@@ -1768,8 +2058,14 @@
       }
 
       const existing = getSubmissions().find(s => s.id === member.id);
-      if (existing) {
-        loginError.textContent = `Thành viên ${member.name} (ID: ${member.id}) đã hoàn thành và nộp bài trước đó (Điểm: ${existing.score10}). Mỗi thành viên chỉ được nộp 01 lần duy nhất.`;
+      const isAdminId = member.id === ADMIN_ID;
+      if (existing && !isAdminId) {
+        loginError.textContent = `Thành viên ${member.name} (ID: ${member.id}) đã hoàn thành và nộp bài trước đó (Điểm: ${existing.score10Text ?? existing.score10}). Mỗi thành viên chỉ được nộp 01 lần duy nhất.`;
+        loginError.style.display = "block";
+        return;
+      }
+      if (existing && isAdminId && cloudMode === "cloud" && !isAdminSignedIn()) {
+        loginError.innerHTML = `Bạn đang test bằng ID Admin (${ADMIN_ID}) đã có kết quả cũ (${escHtml(existing.score10Text ?? existing.score10)} điểm). Vui lòng <a href="javascript:void(0)" onclick="adminSignIn()" style="color:#DC2626;font-weight:800;text-decoration:underline;">Đăng nhập Admin (${ADMIN_EMAIL})</a> trước để làm lại và ghi đè thoải mái.`;
         loginError.style.display = "block";
         return;
       }
@@ -1837,7 +2133,7 @@
         grid.appendChild(btn);
       });
 
-      // Đếm ngược cố định 25 giây cho từng câu hỏi.
+      // Đếm ngược cố định 30 giây cho từng câu hỏi.
       const questionDurationMs = QUESTION_TIME_SECONDS * 1000;
       const questionStartedAt = Date.now();
       state.qTimeRemaining = QUESTION_TIME_SECONDS;
@@ -1980,6 +2276,7 @@
 
       state.lastSubmission = submission;
       saveSubmission(submission);
+      document.getElementById("btnAdminRetake").classList.toggle("hidden", submission.id !== ADMIN_ID);
 
       document.getElementById("resultStatusBadge").textContent = reason;
       document.getElementById("resultCandidateLine").textContent =
@@ -2054,7 +2351,7 @@
 
       const tbody = document.getElementById("rankingTbody");
       if (list.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:var(--text-muted); padding:24px;">Chưa có thành viên nào nộp bài kiểm tra này.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; color:var(--text-muted); padding:24px;">Chưa có thành viên nào nộp bài kiểm tra này.</td></tr>`;
         return;
       }
 
@@ -2063,13 +2360,16 @@
         return `
           <tr>
             <td><span class="rank-badge ${rankClass}">${idx + 1}</span></td>
-            <td style="font-family:'JetBrains Mono',monospace; font-weight:700;">${item.id}</td>
-            <td style="font-weight:700; color:var(--navy);">${item.name}</td>
-            <td style="font-family:'JetBrains Mono',monospace;">${item.examCode}</td>
-            <td style="font-family:'JetBrains Mono',monospace; font-weight:800; color:var(--navy);">${item.score10Text}</td>
-            <td>${item.correctCount} / ${item.totalCount}</td>
-            <td style="font-family:'JetBrains Mono',monospace;">${item.durationText}</td>
-            <td><span style="color:${item.tabLeaves === 0 ? 'var(--success)' : 'var(--danger)'}; font-weight:700;">${item.tabLeaves}</span></td>
+            <td style="font-family:'JetBrains Mono',monospace; font-weight:700;">${escHtml(item.id)}</td>
+            <td style="font-weight:700; color:var(--navy);">${escHtml(item.name)}${item.id === ADMIN_ID ? ' <span style="font-size:0.7rem;color:#4F46E5;background:#EEF2FF;padding:1px 6px;border-radius:99px;margin-left:4px;">Admin</span>' : ''}</td>
+            <td style="font-family:'JetBrains Mono',monospace;">${escHtml(item.examCode)}</td>
+            <td style="font-family:'JetBrains Mono',monospace; font-weight:800; color:var(--navy);">${escHtml(item.score10Text)}</td>
+            <td>${Number(item.correctCount)} / ${Number(item.totalCount)}</td>
+            <td style="font-family:'JetBrains Mono',monospace;">${escHtml(item.durationText)}</td>
+            <td><span style="color:${item.tabLeaves === 0 ? 'var(--success)' : 'var(--danger)'}; font-weight:700;">${Number(item.tabLeaves)}</span></td>
+            <td class="admin-col" style="text-align:center;">
+              <button type="button" class="btn-row-del" onclick="openDeleteRowConfirm('${escHtml(item.id)}', '${escHtml(item.name).replace(/'/g, "\\'")}')">Xóa</button>
+            </td>
           </tr>
         `;
       }).join("");
@@ -2133,6 +2433,295 @@
 
     function closeModal(id) {
       document.getElementById(id).classList.remove("open");
+    }
+
+    function updateSyncUi(mode, text, sub) {
+      cloudMode = mode;
+      const badge = document.getElementById("cloudSyncBadge");
+      const txt = document.getElementById("cloudSyncText");
+      const subEl = document.getElementById("cloudSyncSub");
+      const notice = document.getElementById("loginConfigNotice");
+      if (badge) {
+        badge.classList.remove("live", "loading", "warn");
+        badge.classList.add(mode === "cloud" ? "live" : mode === "loading" ? "loading" : "warn");
+      }
+      if (txt) txt.textContent = text;
+      if (subEl) subEl.textContent = sub || "";
+      if (notice) notice.classList.toggle("visible", mode === "local");
+    }
+
+    function updateAdminUi() {
+      const admin = isAdminSignedIn() || (cloudMode === "local" && currentAdminUser && currentAdminUser.localDemo);
+      document.body.classList.toggle("is-admin", Boolean(admin));
+      const btnLogin = document.getElementById("btnAdminLogin");
+      const chip = document.getElementById("adminChip");
+      const btnReset = document.getElementById("btnResetAll");
+      const btnLogout = document.getElementById("btnAdminLogout");
+      if (btnLogin) btnLogin.classList.toggle("hidden", Boolean(admin) || cloudMode === "local");
+      if (chip) chip.classList.toggle("hidden", !admin || cloudMode === "local");
+      if (btnReset) btnReset.classList.toggle("hidden", !(admin || cloudMode === "local"));
+      if (btnLogout) btnLogout.classList.toggle("hidden", !admin || cloudMode === "local");
+      if (inputId.value) syncMemberById(inputId.value);
+    }
+
+    function adminRetakeQuiz() {
+      state.lastSubmission = null;
+      document.getElementById("viewResult").classList.add("hidden");
+      document.getElementById("viewLogin").classList.remove("hidden");
+      inputId.value = ADMIN_ID;
+      inputExamCode.value = EXAM_ACCESS_CODE;
+      syncMemberById(ADMIN_ID);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function adminSignIn() {
+      if (cloudMode !== "cloud" || !window.MVLC_CLOUD) {
+        alert("Chưa cấu hình FIREBASE_CONFIG. Bạn vẫn có thể Reset dữ liệu cục bộ trên thiết bị này.");
+        return;
+      }
+      try {
+        await window.MVLC_CLOUD.signInAdmin();
+      } catch (err) {
+        console.error("Admin sign-in error:", err);
+        const msg = err && err.message ? err.message : "Không đăng nhập được Google Admin.";
+        alert(msg);
+      }
+    }
+
+    async function adminSignOut() {
+      if (window.MVLC_CLOUD) {
+        await window.MVLC_CLOUD.signOutAdmin();
+      }
+    }
+
+    function openResetConfirm() {
+      if (cloudMode === "cloud" && !isAdminSignedIn()) {
+        alert("Chỉ tài khoản Admin (" + ADMIN_EMAIL + ") mới có quyền Reset kết quả.");
+        return;
+      }
+      openModal("modalResetConfirm");
+    }
+
+    async function confirmResetAllResults() {
+      const btn = document.getElementById("btnConfirmResetAll");
+      const oldText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Đang xóa...";
+      try {
+        if (cloudMode === "cloud" && window.MVLC_CLOUD) {
+          await window.MVLC_CLOUD.resetAll();
+          cloudSubmissions = [];
+        } else {
+          localStorage.removeItem(STORAGE_KEY);
+        }
+        if (state.lastSubmission) {
+          state.lastSubmission = null;
+        }
+        closeModal("modalResetConfirm");
+        renderRanking();
+      } catch (err) {
+        console.error("Reset error:", err);
+        alert("Không thể Reset kết quả: " + (err && err.message ? err.message : "Lỗi quyền truy cập."));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = oldText;
+      }
+    }
+
+    function openDeleteRowConfirm(id, name) {
+      pendingDeleteId = id;
+      document.getElementById("modalDeleteRowText").innerHTML =
+        `Bạn có chắc muốn xóa bài nộp của <strong>${escHtml(name)} (ID: ${escHtml(id)})</strong> khỏi bảng xếp hạng?`;
+      openModal("modalDeleteRowConfirm");
+    }
+
+    async function confirmDeleteSingleRow() {
+      if (!pendingDeleteId) return;
+      const btn = document.getElementById("btnConfirmDeleteRow");
+      btn.disabled = true;
+      btn.textContent = "Đang xóa...";
+      try {
+        if (cloudMode === "cloud" && window.MVLC_CLOUD) {
+          await window.MVLC_CLOUD.deleteOne(pendingDeleteId);
+          cloudSubmissions = cloudSubmissions.filter(x => x.id !== pendingDeleteId);
+        } else {
+          const next = getLocalSubmissions().filter(x => x.id !== pendingDeleteId);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        }
+        closeModal("modalDeleteRowConfirm");
+        pendingDeleteId = null;
+        renderRanking();
+      } catch (err) {
+        console.error("Delete row error:", err);
+        alert("Không thể xóa bài nộp: " + (err && err.message ? err.message : "Lỗi quyền truy cập."));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Xóa dòng này";
+      }
+    }
+
+    // Hook làm mới thủ công bảng xếp hạng
+    async function manualRefreshRanking() {
+      if (cloudMode === "cloud" && window.MVLC_CLOUD) {
+        await window.MVLC_CLOUD.refreshOnce();
+      }
+      renderRanking();
+    }
+
+    // Khởi tạo giao diện ban đầu ở trạng thái chờ kết nối
+    updateSyncUi("loading", "Đang kết nối máy chủ...");
+    updateAdminUi();
+  </script>
+
+  <script type="module">
+    // =========================================================================
+    // CẤU HÌNH FIREBASE — DÁN THÔNG SỐ TỪ DỰ ÁN FIREBASE CỦA BẠN VÀO ĐÂY
+    // Xem file HUONG_DAN_CAI_DAT.md (chỉ mất ~5 phút, hoàn toàn miễn phí)
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBkzi8Wocu4Dslacsg3SeN-DQ_H_xSNKsI",
+  authDomain: "mvlc-a4b1a.firebaseapp.com",
+  projectId: "mvlc-a4b1a",
+  storageBucket: "mvlc-a4b1a.firebasestorage.app",
+  messagingSenderId: "495442988612",
+  appId: "1:495442988612:web:b8eb7ed5b525c0d4df3611",
+  measurementId: "G-H6T6524SK1"
+    };
+
+    const COLLECTION_NAME = "submissions";
+    const isConfigured =
+      FIREBASE_CONFIG.apiKey &&
+      !FIREBASE_CONFIG.apiKey.startsWith("PASTE_") &&
+      FIREBASE_CONFIG.projectId &&
+      !FIREBASE_CONFIG.projectId.startsWith("PASTE_");
+
+    if (!isConfigured) {
+      window.updateSyncUi("local", "Chưa cấu hình Firebase", "Đang lưu cục bộ trên máy này");
+      window.updateAdminUi();
+    } else {
+      import("https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js")
+        .then(async ({ initializeApp }) => {
+          const [
+            {
+              getFirestore,
+              collection,
+              doc,
+              setDoc,
+              getDocs,
+              deleteDoc,
+              onSnapshot,
+              writeBatch
+            },
+            {
+              getAuth,
+              GoogleAuthProvider,
+              signInWithPopup,
+              signInWithRedirect,
+              getRedirectResult,
+              signOut,
+              onAuthStateChanged
+            }
+          ] = await Promise.all([
+            import("https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js"),
+            import("https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js")
+          ]);
+
+          const app = initializeApp(FIREBASE_CONFIG);
+          const db = getFirestore(app);
+          const auth = getAuth(app);
+          const provider = new GoogleAuthProvider();
+          provider.setCustomParameters({ prompt: "select_account" });
+
+          const colRef = collection(db, COLLECTION_NAME);
+
+          window.MVLC_CLOUD = {
+            async save(summary, isAdminOverwrite) {
+              const docRef = doc(db, COLLECTION_NAME, String(summary.id));
+              await setDoc(docRef, summary, { merge: false });
+              return true;
+            },
+            async refreshOnce() {
+              const snap = await getDocs(colRef);
+              cloudSubmissions = snap.docs.map(d => d.data());
+              return cloudSubmissions;
+            },
+            async deleteOne(memberId) {
+              await deleteDoc(doc(db, COLLECTION_NAME, String(memberId)));
+            },
+            async resetAll() {
+              const snap = await getDocs(colRef);
+              if (snap.empty) return;
+              const batch = writeBatch(db);
+              snap.docs.forEach(d => batch.delete(d.ref));
+              await batch.commit();
+            },
+            async signInAdmin() {
+              try {
+                await signInWithPopup(auth, provider);
+              } catch (err) {
+                const code = err && err.code ? err.code : "";
+                if (code === "auth/popup-blocked" || code === "auth/operation-not-supported-in-this-environment") {
+                  await signInWithRedirect(auth, provider);
+                  return;
+                }
+                throw err;
+              }
+            },
+            async signOutAdmin() {
+              await signOut(auth);
+            }
+          };
+
+          // Xử lý khi quay về từ redirect đăng nhập trên điện thoại
+          try {
+            await getRedirectResult(auth);
+          } catch (e) {
+            console.warn("Redirect login notice:", e);
+          }
+
+          // Theo dõi trạng thái đăng nhập Admin (chỉ chấp nhận đúng email vn.phuoc235@gmail.com)
+          onAuthStateChanged(auth, async (user) => {
+            if (user) {
+              const email = String(user.email || "").toLowerCase();
+              if (email !== ADMIN_EMAIL.toLowerCase()) {
+                await signOut(auth);
+                currentAdminUser = null;
+                updateAdminUi();
+                alert(`Tài khoản ${user.email} không phải Admin. Vui lòng đăng nhập bằng ${ADMIN_EMAIL}.`);
+                return;
+              }
+              currentAdminUser = user;
+            } else {
+              currentAdminUser = null;
+            }
+            updateAdminUi();
+            if (!document.getElementById("viewRanking").classList.contains("hidden")) {
+              renderRanking();
+            }
+          });
+
+          // Đồng bộ Bảng xếp hạng thời gian thực cho toàn bộ 25 thiết bị
+          onSnapshot(
+            colRef,
+            (snapshot) => {
+              cloudSubmissions = snapshot.docs.map(d => d.data());
+              const timeStr = new Date().toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+              updateSyncUi("cloud", "Đã đồng bộ Cloud", `Cập nhật lúc ${timeStr}`);
+              updateAdminUi();
+              if (!document.getElementById("viewRanking").classList.contains("hidden")) {
+                renderRanking();
+              }
+            },
+            (err) => {
+              console.error("Snapshot error:", err);
+              updateSyncUi("error", "Mất kết nối Cloud", "Vui lòng kiểm tra mạng hoặc Firestore Rules");
+            }
+          );
+        })
+        .catch((err) => {
+          console.error("Firebase init failed:", err);
+          updateSyncUi("error", "Lỗi khởi tạo Firebase", "Kiểm tra kết nối internet");
+        });
     }
   </script>
 </body>
